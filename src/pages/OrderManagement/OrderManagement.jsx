@@ -1,0 +1,457 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Search, 
+  FileDown, 
+  Edit3, 
+  Trash2, 
+  Eye, 
+  ArrowUpDown,
+  ShoppingBag,
+  AlertCircle
+} from 'lucide-react';
+import AdminHeader from '../../components/AdminHeader/AdminHeader';
+import OrderEditModal from './OrderEditModal';
+import OrderDetailsModal from './OrderDetailsModal';
+import Modal from '../../components/Modal/Modal';
+import LoadingSpinner from '../../components/Loading/LoadingSpinner';
+import { subscribeToOrders, updateOrderStatus, deleteOrder } from '../../services/orderService';
+import { subscribeToCakes } from '../../services/cakeService';
+import { formatCurrency } from '../../utils/currency';
+import { formatTokenNumber } from '../../utils/tokenFormatter';
+import { formatDateTime, exportOrdersToCSV } from '../../utils/exportUtils';
+import { useToast } from '../../context/ToastContext';
+import styles from './OrderManagement.module.css';
+
+export default function OrderManagement() {
+  const [orders, setOrders] = useState([]);
+  const [availableCakes, setAvailableCakes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Search & Filter state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('all'); // 'all' | 'today' | 'yesterday'
+  const [sortOrder, setSortOrder] = useState('newest'); // 'newest' | 'oldest'
+
+  // Modal states
+  const [editingOrder, setEditingOrder] = useState(null);
+  const [viewingReceiptOrder, setViewingReceiptOrder] = useState(null);
+  const [deletingOrder, setDeletingOrder] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const toast = useToast();
+
+  useEffect(() => {
+    const unsubOrders = subscribeToOrders((data) => {
+      setOrders(data);
+      setLoading(false);
+    });
+
+    const unsubCakes = subscribeToCakes((data) => {
+      setAvailableCakes(data);
+    }, false);
+
+    return () => {
+      unsubOrders();
+      unsubCakes();
+    };
+  }, []);
+
+  // Filter and sort logic
+  const filteredOrders = useMemo(() => {
+    let result = [...orders];
+
+    // Status filter
+    if (statusFilter !== 'all') {
+      result = result.filter((o) => (o.status || 'active').toLowerCase() === statusFilter.toLowerCase());
+    }
+
+    // Date filter
+    if (dateFilter === 'today') {
+      const today = new Date().toDateString();
+      result = result.filter((o) => {
+        const orderDate = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0);
+        return orderDate.toDateString() === today;
+      });
+    }
+
+    // Search query: token, customer name, mobile number
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      result = result.filter((o) => {
+        const tokenFormatted = formatTokenNumber(o.tokenNumber).toLowerCase();
+        const tokenRaw = String(o.tokenNumber ?? '').toLowerCase();
+        const name = (o.customerName || '').toLowerCase();
+        const mobile = (o.mobileNumber || '').toLowerCase();
+
+        return (
+          tokenFormatted.includes(q) ||
+          tokenRaw.includes(q) ||
+          name.includes(q) ||
+          mobile.includes(q)
+        );
+      });
+    }
+
+    // Sort order
+    result.sort((a, b) => {
+      const tokenA = Number(a.tokenNumber) || 0;
+      const tokenB = Number(b.tokenNumber) || 0;
+      return sortOrder === 'newest' ? tokenB - tokenA : tokenA - tokenB;
+    });
+
+    return result;
+  }, [orders, statusFilter, dateFilter, searchQuery, sortOrder]);
+
+  const handleStatusChange = async (orderId, newStatus) => {
+    try {
+      await updateOrderStatus(orderId, newStatus);
+      toast.success(`Order status changed to "${newStatus}"`);
+    } catch (err) {
+      toast.error('Failed to update status: ' + err.message);
+    }
+  };
+
+  const handleConfirmCancelDelete = async (softDelete = true) => {
+    if (!deletingOrder) return;
+    setIsDeleting(true);
+    try {
+      const orderId = deletingOrder.id || deletingOrder.orderId;
+      await deleteOrder(orderId, softDelete);
+      toast.success(
+        softDelete 
+          ? `Order ${formatTokenNumber(deletingOrder.tokenNumber)} cancelled and archived.`
+          : `Order ${formatTokenNumber(deletingOrder.tokenNumber)} permanently deleted.`
+      );
+      setDeletingOrder(null);
+    } catch (err) {
+      toast.error('Operation failed: ' + err.message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleExport = () => {
+    exportOrdersToCSV(filteredOrders, `st_marys_orders_${new Date().toISOString().slice(0, 10)}.csv`);
+  };
+
+  return (
+    <div className={styles.adminPage}>
+      <AdminHeader />
+
+      <main className={`container-admin ${styles.mainContent}`}>
+        {/* Top Header */}
+        <div className={styles.topHeader}>
+          <div>
+            <h1 className={styles.pageTitle}>Order Management</h1>
+            <p className={styles.pageSubtitle}>
+              Search, view receipts, adjust cake quantities, and process festival customer orders.
+            </p>
+          </div>
+
+          <div className={styles.topActions}>
+            <button
+              type="button"
+              className={styles.exportBtn}
+              onClick={handleExport}
+              disabled={filteredOrders.length === 0}
+            >
+              <FileDown size={16} />
+              <span>Export {filteredOrders.length} Orders (CSV)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Filter, Search, and Sort Toolbar */}
+        <div className={styles.toolbarCard}>
+          <div className={styles.searchBox}>
+            <Search size={18} className={styles.searchIcon} />
+            <input
+              type="text"
+              placeholder="Search by Token (e.g. #000, 0), Name, or Mobile Number..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className={styles.searchInput}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className={styles.clearSearchBtn}
+                onClick={() => setSearchQuery('')}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className={styles.filterControls}>
+            {/* Status Filter */}
+            <div className={styles.controlGroup}>
+              <span className={styles.controlLabel}>Status:</span>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className={styles.select}
+              >
+                <option value="all">All Statuses ({orders.length})</option>
+                <option value="active">Active / Pending</option>
+                <option value="completed">Completed / Picked Up</option>
+                <option value="cancelled">Cancelled / Archived</option>
+              </select>
+            </div>
+
+            {/* Date Filter */}
+            <div className={styles.controlGroup}>
+              <span className={styles.controlLabel}>Date:</span>
+              <select
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                className={styles.select}
+              >
+                <option value="all">All Dates</option>
+                <option value="today">Today Only</option>
+              </select>
+            </div>
+
+            {/* Sort Order */}
+            <div className={styles.controlGroup}>
+              <span className={styles.controlLabel}>Sort:</span>
+              <button
+                type="button"
+                className={styles.sortToggleBtn}
+                onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
+                title="Toggle Sort Order"
+              >
+                <ArrowUpDown size={15} />
+                <span>{sortOrder === 'newest' ? 'Newest Tokens First' : 'Oldest (Token 0 First)'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Orders Table */}
+        <div className={styles.tableCard}>
+          {loading ? (
+            <div className={styles.loadingWrapper}>
+              <LoadingSpinner message="Loading live orders from Firestore..." size="large" />
+            </div>
+          ) : filteredOrders.length === 0 ? (
+            <div className={styles.emptyState}>
+              <ShoppingBag size={48} className={styles.emptyIcon} />
+              <h3 className={styles.emptyTitle}>No orders match your filters</h3>
+              <p className={styles.emptyDesc}>
+                {searchQuery || statusFilter !== 'all' || dateFilter !== 'all'
+                  ? 'Try clearing your search query or setting the status filter to "All Statuses".'
+                  : 'No customer orders have been placed yet.'}
+              </p>
+              {(searchQuery || statusFilter !== 'all' || dateFilter !== 'all') && (
+                <button
+                  type="button"
+                  className={styles.resetBtn}
+                  onClick={() => {
+                    setSearchQuery('');
+                    setStatusFilter('all');
+                    setDateFilter('all');
+                  }}
+                >
+                  Reset Filters
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className={styles.tableResponsive}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Token #</th>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Ordered Cakes</th>
+                    <th>Items</th>
+                    <th>Grand Total</th>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredOrders.map((order) => {
+                    const orderId = order.id || order.orderId;
+                    const itemsSummary = (order.items || [])
+                      .map((i) => `${i.cakeNameSnapshot || i.name} (${i.weightSnapshot || i.weight}${i.weightUnitSnapshot || i.weightUnit || 'g'} × ${i.quantity})`)
+                      .join(', ');
+
+                    return (
+                      <tr key={orderId} className={order.status === 'cancelled' ? styles.rowCancelled : ''}>
+                        {/* Token # */}
+                        <td>
+                          <span className={styles.tokenTag}>
+                            {formatTokenNumber(order.tokenNumber)}
+                          </span>
+                        </td>
+
+                        {/* Customer */}
+                        <td>
+                          <div className={styles.customerCol}>
+                            <strong className={styles.customerName}>{order.customerName}</strong>
+                            {order.notes && (
+                              <span className={styles.notesSnippet} title={order.notes}>
+                                Note: {order.notes}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
+                        {/* Mobile */}
+                        <td>
+                          <a href={`tel:${order.mobileNumber}`} className={styles.mobileLink}>
+                            {order.mobileNumber}
+                          </a>
+                        </td>
+
+                        {/* Ordered Cakes Summary */}
+                        <td>
+                          <span className={styles.itemsSummaryText} title={itemsSummary}>
+                            {itemsSummary}
+                          </span>
+                        </td>
+
+                        {/* Items count */}
+                        <td>
+                          <span className={styles.itemsCountBadge}>{order.totalItems}</span>
+                        </td>
+
+                        {/* Grand Total */}
+                        <td>
+                          <strong className={styles.totalAmountText}>
+                            {formatCurrency(order.totalAmount)}
+                          </strong>
+                        </td>
+
+                        {/* Date & Time */}
+                        <td>
+                          <span className={styles.dateText}>
+                            {formatDateTime(order.createdAt)}
+                          </span>
+                        </td>
+
+                        {/* Status Select */}
+                        <td>
+                          <select
+                            value={order.status || 'active'}
+                            onChange={(e) => handleStatusChange(orderId, e.target.value)}
+                            className={`${styles.statusSelect} ${styles[`status_${order.status || 'active'}`]}`}
+                          >
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                          </select>
+                        </td>
+
+                        {/* Actions */}
+                        <td>
+                          <div className={styles.actionsGroup}>
+                            <button
+                              type="button"
+                              className={styles.viewBtn}
+                              onClick={() => setViewingReceiptOrder(order)}
+                              title="View & Print Order Receipt"
+                            >
+                              <Eye size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={styles.editBtn}
+                              onClick={() => setEditingOrder(order)}
+                              title="Edit Customer, Quantities, and Line Items"
+                            >
+                              <Edit3 size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={styles.cancelBtn}
+                              onClick={() => setDeletingOrder(order)}
+                              title="Cancel / Deactivate Order"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Edit Order Modal */}
+      {editingOrder && (
+        <OrderEditModal
+          isOpen={Boolean(editingOrder)}
+          onClose={() => setEditingOrder(null)}
+          order={editingOrder}
+          availableCakes={availableCakes}
+          onOrderUpdated={() => toast.success('Order changes saved.')}
+        />
+      )}
+
+      {/* View Receipt Modal */}
+      {viewingReceiptOrder && (
+        <OrderDetailsModal
+          isOpen={Boolean(viewingReceiptOrder)}
+          onClose={() => setViewingReceiptOrder(null)}
+          order={viewingReceiptOrder}
+        />
+      )}
+
+      {/* Cancel / Delete Confirmation Dialog */}
+      <Modal
+        isOpen={Boolean(deletingOrder)}
+        onClose={() => setDeletingOrder(null)}
+        title={`Cancel Order: Token ${formatTokenNumber(deletingOrder?.tokenNumber)}`}
+        variant="danger"
+        maxWidth="500px"
+      >
+        <div className={styles.deleteDialog}>
+          <div className={styles.deleteDialogIcon}>
+            <AlertCircle size={32} />
+          </div>
+          <h3 className={styles.deleteDialogTitle}>
+            Cancel or Deactivate Order?
+          </h3>
+          <p className={styles.deleteDialogDesc}>
+            Customer: <strong>{deletingOrder?.customerName}</strong> ({formatCurrency(deletingOrder?.totalAmount)})
+            <br />
+            <strong>Soft Deletion (Recommended):</strong> Marks order as 'Cancelled', removing it from active totals while preserving audit history.
+            <br />
+            Assigned token number <strong>{formatTokenNumber(deletingOrder?.tokenNumber)}</strong> will never be reused.
+          </p>
+
+          <div className={styles.dialogActions}>
+            <button
+              type="button"
+              className={styles.dialogCancelBtn}
+              onClick={() => setDeletingOrder(null)}
+              disabled={isDeleting}
+            >
+              Keep Order
+            </button>
+            <button
+              type="button"
+              className={styles.dialogSoftDeleteBtn}
+              onClick={() => handleConfirmCancelDelete(true)}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'Updating...' : 'Cancel Order (Soft Delete)'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}

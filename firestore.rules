@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        request.auth.token.email.lower() == 'stmarysyouthassociationkundara@gmail.com';
+    }
+
+    // Cakes Collection:
+    // - Public can read active cakes.
+    // - Only authorized administrator can create, update, or delete cakes.
+    match /cakes/{cakeId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Orders Collection:
+    // - Public customers can create orders with validated data.
+    // - Orders once created cannot be modified or deleted by public users.
+    // - Only authorized administrator can read all orders, edit orders, or delete orders.
+    match /orders/{orderId} {
+      allow create: if request.resource.data.customerName is string &&
+                       request.resource.data.customerName.size() >= 2 &&
+                       request.resource.data.mobileNumber is string &&
+                       request.resource.data.mobileNumber.size() == 10 &&
+                       request.resource.data.items is list &&
+                       request.resource.data.items.size() > 0 &&
+                       request.resource.data.totalItems is number &&
+                       request.resource.data.totalAmount is number &&
+                       request.resource.data.tokenNumber is number;
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // Settings Collection (Token Counter & Event Configuration):
+    // - Atomic transaction allows incrementing token counter.
+    // - Reset or arbitrary modification requires admin privileges.
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if isAdmin() || (
+        settingId == 'tokenCounter' &&
+        request.resource.data.currentCount == resource.data.currentCount + 1
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Admin Logs Collection:
+    // - Only administrator can read logs.
+    // - Authorized operations can create log entries.
+    match /adminLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+  }
+}
