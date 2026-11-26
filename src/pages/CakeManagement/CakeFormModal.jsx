@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Upload, X, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import { Upload, X, AlertCircle } from 'lucide-react';
 import Modal from '../../components/Modal/Modal';
 import { validateCakeData } from '../../utils/validation';
 import styles from './CakeManagement.module.css';
@@ -34,7 +34,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
       setImagePreview(initialData.imageUrl || '');
       setImageFile(null);
     } else {
-      // Reset form
+
       setName('');
       setWeight('500');
       setWeightUnit('g');
@@ -125,7 +125,6 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
           {errors.name && <span className={styles.fieldError}>{errors.name}</span>}
         </div>
 
-        {/* Weight and Unit */}
         <div className={styles.formRow}>
           <div className={styles.formGroup}>
             <label htmlFor="cakeWeight" className={styles.label}>

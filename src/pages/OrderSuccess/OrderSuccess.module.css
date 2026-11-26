@@ -23,7 +23,6 @@
   gap: 24px;
 }
 
-/* Top status */
 .topStatus {
   display: flex;
   flex-direction: column;
@@ -58,7 +57,6 @@
   font-weight: 600;
 }
 
-/* Token Box */
 .tokenBox {
   background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
   border: 2px dashed #f59e0b;
@@ -98,7 +96,6 @@
   font-weight: 500;
 }
 
-/* Details Grid */
 .detailsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -126,7 +123,6 @@
   color: var(--color-text-main);
 }
 
-/* Items Section */
 .itemsSection {
   border-top: 1px solid var(--color-border);
   padding-top: 18px;
@@ -202,7 +198,6 @@
   color: var(--color-primary);
 }
 
-/* Pickup Box */
 .pickupBox {
   background-color: var(--color-bg-subtle);
   border: 1px solid var(--color-border);
@@ -238,7 +233,6 @@
   margin-top: 6px;
 }
 
-/* Action Buttons */
 .actionButtons {
   display: flex;
   align-items: center;
@@ -285,7 +279,6 @@
   background-color: var(--color-primary-dark);
 }
 
-/* Print CSS Styles */
 @media print {
   body {
     background-color: #ffffff !important;

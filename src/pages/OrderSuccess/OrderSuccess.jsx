@@ -9,11 +9,9 @@ import styles from './OrderSuccess.module.css';
 
 export default function OrderSuccess() {
   const location = useLocation();
-  const navigate = useNavigate();
   const order = location.state?.order;
   const tokenNumber = location.state?.tokenNumber;
 
-  // Trigger celebration confetti on mount
   useEffect(() => {
     try {
       confetti({
@@ -23,7 +21,7 @@ export default function OrderSuccess() {
         colors: ['#b45309', '#d97706', '#f59e0b', '#10b981', '#ffffff'],
       });
     } catch {
-      // ignore
+
     }
   }, []);
 
@@ -66,7 +64,6 @@ export default function OrderSuccess() {
             <p className={styles.orgHeader}>St. Mary's Youth Association, Kundara</p>
           </div>
 
-          {/* Prominent Token Display */}
           <div className={styles.tokenBox}>
             <span className={styles.tokenLabel}>TOKEN NUMBER</span>
             <div className={styles.tokenNumberWrapper}>
@@ -100,7 +97,6 @@ export default function OrderSuccess() {
             </div>
           </div>
 
-          {/* Ordered Cakes Breakdown */}
           <div className={styles.itemsSection}>
             <h3 className={styles.itemsTitle}>Ordered Cakes</h3>
             <div className={styles.itemsTable}>
@@ -130,7 +126,6 @@ export default function OrderSuccess() {
             </div>
           </div>
 
-          {/* Pickup Instructions */}
           <div className={styles.pickupBox}>
             <div className={styles.pickupHeader}>
               <MapPin size={16} className={styles.pickupIcon} />

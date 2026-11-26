@@ -37,11 +37,11 @@ export default function AdminLogin() {
 
     try {
       if (isFirstTimeSetup) {
-        // Initial admin setup via Firebase Auth
+
         await registerAdmin(email, password);
         toast.success('Admin account created successfully! Welcome to Cake Fest Dashboard.');
       } else {
-        // Normal Admin Login
+
         await login(email, password);
         toast.success('Welcome back, Administrator!');
       }
@@ -65,7 +65,7 @@ export default function AdminLogin() {
   return (
     <div className={styles.page}>
       <div className={styles.loginCard}>
-        {/* Top return link */}
+
         <Link to="/" className={styles.backLink}>
           <ArrowLeft size={16} />
           <span>Back to Cake Fest Store</span>

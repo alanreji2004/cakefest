@@ -65,7 +65,7 @@ export default function OrderConfirmation() {
     setIsSubmitting(true);
 
     try {
-      // Execute atomic transaction for consecutive token allocation
+
       const result = await placeOrderWithAtomicToken({
         customerName: customerName.trim(),
         mobileNumber: mobileVal.cleaned,
@@ -73,12 +73,10 @@ export default function OrderConfirmation() {
         notes: notes.trim(),
       });
 
-      // Clear the temporary cart
       clearCart();
 
       toast.success('Your order has been confirmed successfully!');
 
-      // Navigate to order success screen with assigned token
       navigate('/order-success', {
         state: {
           order: result.orderData,
@@ -97,7 +95,7 @@ export default function OrderConfirmation() {
   return (
     <div className={styles.page}>
       <div className={`container ${styles.container}`}>
-        {/* Navigation header */}
+
         <div className={styles.topNav}>
           <button type="button" onClick={() => navigate('/')} className={styles.backBtn}>
             <ArrowLeft size={18} />

@@ -8,7 +8,6 @@
   padding-top: 28px;
 }
 
-/* Header Banner */
 .dangerHeaderBanner {
   background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
   border: 1px solid #ef4444;
@@ -63,7 +62,6 @@
   max-width: 800px;
 }
 
-/* Grid Layout */
 .dangerGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -246,7 +244,6 @@
   background-color: var(--color-danger-dark);
 }
 
-/* Action Rows */
 .actionButtonsList {
   display: flex;
   flex-direction: column;
@@ -320,7 +317,6 @@
   white-space: nowrap;
 }
 
-/* Logs Column */
 .logsColumn {
   display: flex;
   flex-direction: column;
@@ -453,7 +449,6 @@
   font-family: monospace;
 }
 
-/* Modal Form Styles */
 .dangerForm {
   display: flex;
   flex-direction: column;
@@ -608,7 +603,6 @@
   background-color: #92400e;
 }
 
-/* Wipe Modal Internal */
 .criticalAlertBox {
   display: flex;
   align-items: flex-start;
@@ -717,7 +711,6 @@
   background-color: var(--color-danger-dark);
 }
 
-/* Clear Archived Modal */
 .clearArchivedModal {
   display: flex;
   flex-direction: column;

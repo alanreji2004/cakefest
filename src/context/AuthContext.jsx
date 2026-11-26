@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { 
-  loginAdmin, 
-  logoutAdmin, 
-  onAdminAuthStateChanged, 
+import {
+  loginAdmin,
+  logoutAdmin,
+  onAdminAuthStateChanged,
   reauthenticateAdmin,
-  setupAdminAccount 
+  setupAdminAccount
 } from '../services/authService';
 import { ADMIN_EMAIL } from '../services/firebase';
 

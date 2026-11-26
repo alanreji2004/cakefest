@@ -153,7 +153,6 @@
   color: var(--color-danger);
 }
 
-/* Mobile responsive styling */
 @media (max-width: 580px) {
   .card {
     flex-direction: row;

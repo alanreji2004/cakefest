@@ -1,4 +1,4 @@
-/* Swiggy-like clean quantity selector */
+
 .addButton {
   display: inline-flex;
   align-items: center;
@@ -34,7 +34,6 @@
   letter-spacing: 0.04em;
 }
 
-/* Counter Box: [ - ]  1  [ + ] */
 .counterContainer {
   display: inline-flex;
   align-items: center;
@@ -66,7 +65,6 @@
   text-align: center;
 }
 
-/* Sizes */
 .normal {
   min-width: 96px;
   height: 36px;

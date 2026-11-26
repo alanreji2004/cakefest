@@ -1,6 +1,6 @@
-import { 
-  signInWithEmailAndPassword, 
-  signOut, 
+import {
+  signInWithEmailAndPassword,
+  signOut,
   onAuthStateChanged,
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -10,18 +10,10 @@ import {
 import { auth, ADMIN_EMAIL } from './firebase';
 import { logAdminAction } from './adminLogService';
 
-/**
- * Sign in administrator with email and password
- * Enforces authorized administrator check
- * @param {string} email
- * @param {string} password
- * @returns {Promise<Object>} user
- */
 export async function loginAdmin(email, password) {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedAdmin = ADMIN_EMAIL.trim().toLowerCase();
 
-  // Pre-check authorized admin email
   if (normalizedEmail !== normalizedAdmin) {
     throw new Error(`Unauthorized: Only ${ADMIN_EMAIL} is permitted to access the administrative system.`);
   }
@@ -29,13 +21,11 @@ export async function loginAdmin(email, password) {
   const credential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
   const user = credential.user;
 
-  // Double check user email from Firebase Auth token
   if (!user.email || user.email.toLowerCase() !== normalizedAdmin) {
     await signOut(auth);
     throw new Error('Unauthorized access: Account email does not match the designated administrator.');
   }
 
-  // Record login event in logs
   await logAdminAction({
     adminId: user.email,
     action: 'ADMIN_LOGIN',
@@ -45,9 +35,6 @@ export async function loginAdmin(email, password) {
   return user;
 }
 
-/**
- * Sign out administrator
- */
 export async function logoutAdmin() {
   const currentUser = auth.currentUser;
   if (currentUser) {
@@ -60,11 +47,6 @@ export async function logoutAdmin() {
   return signOut(auth);
 }
 
-/**
- * Re-authenticate current administrator before destructive Danger Zone actions
- * @param {string} password
- * @returns {Promise<boolean>}
- */
 export async function reauthenticateAdmin(password) {
   const user = auth.currentUser;
   if (!user || !user.email) {
@@ -76,12 +58,6 @@ export async function reauthenticateAdmin(password) {
   return true;
 }
 
-/**
- * Helper to initialize or create the admin account in Firebase Auth
- * Can be used during setup or in first-time configuration
- * @param {string} email
- * @param {string} password
- */
 export async function setupAdminAccount(email, password) {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedAdmin = ADMIN_EMAIL.trim().toLowerCase();
@@ -104,11 +80,6 @@ export async function setupAdminAccount(email, password) {
   return cred.user;
 }
 
-/**
- * Listen to auth state changes
- * @param {Function} callback
- * @returns {Function} unsubscribe
- */
 export function onAdminAuthStateChanged(callback) {
   return onAuthStateChanged(auth, (user) => {
     if (user) {

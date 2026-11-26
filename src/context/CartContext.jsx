@@ -20,7 +20,6 @@ export function CartProvider({ children }) {
     return [];
   });
 
-  // Persist cart to localStorage
   useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
@@ -29,28 +28,18 @@ export function CartProvider({ children }) {
     }
   }, [cartItems]);
 
-  /**
-   * Get current quantity of a cake in cart
-   * @param {string} cakeId
-   * @returns {number}
-   */
   const getItemQuantity = (cakeId) => {
     const item = cartItems.find((i) => i.id === cakeId || i.cakeId === cakeId);
     return item ? item.quantity : 0;
   };
 
-  /**
-   * Add cake or increase quantity by 1
-   * Inspired by Swiggy's [+ ADD] -> [- 1 +]
-   * @param {Object} cake
-   */
   const addItem = (cake) => {
     setCartItems((prev) => {
       const id = cake.id || cake.cakeId;
       const index = prev.findIndex((i) => i.id === id || i.cakeId === id);
 
       if (index > -1) {
-        // Increase existing quantity
+
         const updated = [...prev];
         const existing = updated[index];
         const newQty = existing.quantity + 1;
@@ -61,7 +50,7 @@ export function CartProvider({ children }) {
         };
         return updated;
       } else {
-        // Add new item with quantity 1
+
         const price = Number(cake.price) || 0;
         return [
           ...prev,
@@ -82,10 +71,6 @@ export function CartProvider({ children }) {
     });
   };
 
-  /**
-   * Decrease cake quantity by 1. If reaches 0, removes the item.
-   * @param {string} cakeId
-   */
   const removeItem = (cakeId) => {
     setCartItems((prev) => {
       const index = prev.findIndex((i) => i.id === cakeId || i.cakeId === cakeId);
@@ -93,7 +78,7 @@ export function CartProvider({ children }) {
 
       const item = prev[index];
       if (item.quantity <= 1) {
-        // Remove item if quantity becomes 0
+
         return prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId);
       } else {
         const updated = [...prev];
@@ -108,11 +93,6 @@ export function CartProvider({ children }) {
     });
   };
 
-  /**
-   * Set specific quantity for an item (e.g., in checkout page)
-   * @param {string} cakeId
-   * @param {number} quantity
-   */
   const setItemQuantity = (cakeId, quantity) => {
     const q = Number(quantity);
     if (isNaN(q) || q <= 0) {
@@ -134,23 +114,16 @@ export function CartProvider({ children }) {
     });
   };
 
-  /**
-   * Completely remove a line item from cart
-   * @param {string} cakeId
-   */
   const deleteItem = (cakeId) => {
     setCartItems((prev) => prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId));
   };
 
-  /**
-   * Empty the entire cart
-   */
   const clearCart = () => {
     setCartItems([]);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
     } catch {
-      // ignore
+
     }
   };
 

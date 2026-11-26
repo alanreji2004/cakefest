@@ -1,16 +1,16 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    
+
     function isAdmin() {
-      return request.auth != null && 
+      return request.auth != null &&
         request.auth.token.email.lower() == 'stmarysyouthassociationkundara@gmail.com';
     }
 
     match /cakes/{allPaths=**} {
-      // Public can read cake images
+
       allow read: if true;
-      // Only authenticated administrator can upload or delete cake images
+
       allow write, delete: if isAdmin();
     }
   }

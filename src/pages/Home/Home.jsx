@@ -19,7 +19,7 @@ export default function Home() {
   const { getItemQuantity, addItem, removeItem } = useCart();
 
   useEffect(() => {
-    // Subscribe to active cakes in real-time
+
     const unsubscribe = subscribeToCakes((fetchedCakes) => {
       setCakes(fetchedCakes);
       setLoading(false);
@@ -28,7 +28,6 @@ export default function Home() {
     return () => unsubscribe();
   }, []);
 
-  // Filter and search cakes
   const filteredCakes = useMemo(() => {
     return cakes.filter((cake) => {
       const matchesSearch =
@@ -46,7 +45,7 @@ export default function Home() {
 
   return (
     <div className={styles.page}>
-      {/* Hero & Event Information Banner */}
+
       <section className={styles.heroSection}>
         <div className={`container ${styles.heroContainer}`}>
           <div className={styles.heroBadge}>
@@ -83,7 +82,6 @@ export default function Home() {
         {/* Firebase / Initial Data Notice banner */}
         <FirebaseNotice cakesCount={cakes.length} />
 
-        {/* Filter and Search Bar */}
         <div className={styles.filterSection}>
           <div className={styles.searchWrapper}>
             <Search size={18} className={styles.searchIcon} />
@@ -181,7 +179,6 @@ export default function Home() {
           )}
         </section>
 
-        {/* Association Footer Note */}
         <footer className={styles.footerNote}>
           <p className={styles.footerBrand}>
             St. Mary's Youth Association, Kundara

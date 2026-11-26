@@ -8,12 +8,12 @@ import { validateCustomerName, validateIndianMobile } from '../../utils/validati
 import { calculateItemSubtotal, calculateGrandTotal, calculateTotalItems } from '../../utils/calculations';
 import styles from './OrderManagement.module.css';
 
-export default function OrderEditModal({ 
-  isOpen, 
-  onClose, 
-  order, 
+export default function OrderEditModal({
+  isOpen,
+  onClose,
+  order,
   availableCakes = [],
-  onOrderUpdated 
+  onOrderUpdated
 }) {
   const [customerName, setCustomerName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
@@ -30,7 +30,7 @@ export default function OrderEditModal({
       setMobileNumber(order.mobileNumber || '');
       setStatus(order.status || 'active');
       setNotes(order.notes || '');
-      // Clone items
+
       setItems(
         (order.items || []).map((i) => ({
           ...i,
@@ -206,7 +206,6 @@ export default function OrderEditModal({
           </div>
         </div>
 
-        {/* Cake Line Items */}
         <div className={styles.itemsEditSection}>
           <div className={styles.itemsEditHeader}>
             <h3 className={styles.itemsSubTitle}>Order Line Items ({currentTotalItems})</h3>

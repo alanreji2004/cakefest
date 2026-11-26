@@ -15,9 +15,6 @@ const firebaseConfig = {
 
 export const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || 'stmarysyouthassociationkundara@gmail.com';
 
-/**
- * Check if Firebase is configured with real non-placeholder credentials
- */
 export function isFirebaseConfigured() {
   const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
   const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
@@ -29,14 +26,13 @@ export function isFirebaseConfigured() {
   );
 }
 
-// Initialize Firebase App
 let app;
 if (!getApps().length) {
   try {
     app = initializeApp(firebaseConfig);
   } catch (error) {
     console.error('Firebase initialization error:', error);
-    // Fallback initialize to avoid crashing app
+
     app = initializeApp({
       apiKey: 'AIzaSyMockKeyForInitializationOnly12345678',
       authDomain: 'st-marys-cakefest.firebaseapp.com',
@@ -53,7 +49,6 @@ if (!getApps().length) {
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 
-// Initialize Firestore
 let dbInstance;
 try {
   dbInstance = initializeFirestore(app, {
@@ -62,7 +57,7 @@ try {
     }),
   });
 } catch {
-  // If already initialized or cache error, fallback to getFirestore
+
   dbInstance = getFirestore(app);
 }
 

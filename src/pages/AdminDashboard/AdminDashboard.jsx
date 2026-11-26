@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ShoppingBag, 
-  Cake, 
-  IndianRupee, 
-  PackageCheck, 
-  Clock, 
-  Ban, 
-  ArrowUpRight, 
-  PlusCircle, 
-  FileDown
+import {
+  ShoppingBag,
+  Cake,
+  IndianRupee,
+  PackageCheck,
+  Clock,
+  Ban,
+  ArrowUpRight,
+  PlusCircle,
+  FileDown,
+  AlertTriangle
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
@@ -26,7 +27,6 @@ export default function AdminDashboard() {
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [loadingCakes, setLoadingCakes] = useState(true);
 
-  // Real-time Firestore subscriptions
   useEffect(() => {
     const unsubOrders = subscribeToOrders((data) => {
       setOrders(data);
@@ -36,7 +36,7 @@ export default function AdminDashboard() {
     const unsubCakes = subscribeToCakes((data) => {
       setCakes(data);
       setLoadingCakes(false);
-    }, false); // include active and inactive
+    }, false);
 
     return () => {
       unsubOrders();
@@ -44,7 +44,6 @@ export default function AdminDashboard() {
     };
   }, []);
 
-  // Compute analytics
   const stats = useMemo(() => {
     const totalOrders = orders.length;
     const activeOrders = orders.filter((o) => (o.status || 'active').toLowerCase() === 'active').length;
@@ -54,7 +53,6 @@ export default function AdminDashboard() {
     const totalCakesAvailable = cakes.filter((c) => c.isActive !== false).length;
     const totalCakesInCatalogue = cakes.length;
 
-    // Total quantity of cakes ordered across non-cancelled orders
     const nonCancelledOrders = orders.filter((o) => (o.status || 'active').toLowerCase() !== 'cancelled' && !o.isDeactivated);
     const totalQuantityOrdered = nonCancelledOrders.reduce((sum, o) => sum + (Number(o.totalItems) || 0), 0);
     const totalRevenue = nonCancelledOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
@@ -71,7 +69,6 @@ export default function AdminDashboard() {
     };
   }, [orders, cakes]);
 
-  // Recent 6 orders
   const recentOrders = useMemo(() => {
     return orders.slice(0, 6);
   }, [orders]);
@@ -87,7 +84,7 @@ export default function AdminDashboard() {
       <AdminHeader />
 
       <main className={`container-admin ${styles.mainContent}`}>
-        {/* Welcome & Quick Action Bar */}
+
         <div className={styles.welcomeBar}>
           <div>
             <h1 className={styles.welcomeTitle}>Dashboard Overview</h1>
@@ -154,7 +151,6 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Total Quantity Ordered */}
               <div className={styles.statCard}>
                 <div className={styles.statHeader}>
                   <span className={styles.statLabel}>Cakes Ordered</span>
@@ -168,7 +164,6 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Cakes in Catalogue */}
               <div className={styles.statCard}>
                 <div className={styles.statHeader}>
                   <span className={styles.statLabel}>Active Cake Varieties</span>
@@ -206,7 +201,6 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            {/* Recent Orders Section */}
             <div className={styles.sectionCard}>
               <div className={styles.sectionHeader}>
                 <div className={styles.sectionHeaderLeft}>

@@ -5,11 +5,11 @@ import { resetTokenCounter } from '../../services/orderService';
 import { useAuth } from '../../context/AuthContext';
 import styles from './DangerZone.module.css';
 
-export default function ResetCounterModal({ 
-  isOpen, 
-  onClose, 
+export default function ResetCounterModal({
+  isOpen,
+  onClose,
   currentCounterValue = 0,
-  onResetCompleted 
+  onResetCompleted
 }) {
   const { reauthenticate } = useAuth();
   const [newCounterStart, setNewCounterStart] = useState(0);
@@ -35,10 +35,9 @@ export default function ResetCounterModal({
     setIsSubmitting(true);
 
     try {
-      // Re-authenticate admin with Firebase Auth
+
       await reauthenticate(adminPassword);
 
-      // Perform reset of token counter
       await resetTokenCounter(Number(newCounterStart) || 0);
 
       if (onResetCompleted) onResetCompleted(Number(newCounterStart) || 0);

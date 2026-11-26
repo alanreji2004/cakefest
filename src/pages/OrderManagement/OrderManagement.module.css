@@ -55,7 +55,6 @@
   border-color: var(--color-text-tertiary);
 }
 
-/* Toolbar */
 .toolbarCard {
   background-color: #ffffff;
   border: 1px solid var(--color-border);
@@ -151,7 +150,6 @@
   border-color: var(--color-text-tertiary);
 }
 
-/* Table Card */
 .tableCard {
   background-color: #ffffff;
   border: 1px solid var(--color-border);
@@ -276,7 +274,6 @@
   white-space: nowrap;
 }
 
-/* Status Select */
 .statusSelect {
   font-size: 0.78rem;
   font-weight: 700;
@@ -306,7 +303,6 @@
   border-color: var(--color-danger-border);
 }
 
-/* Actions Group */
 .actionsGroup {
   display: flex;
   align-items: center;
@@ -345,7 +341,6 @@
   border-color: var(--color-danger-border);
 }
 
-/* Empty State */
 .emptyState {
   padding: 60px 16px;
   display: flex;
@@ -381,7 +376,6 @@
   border-radius: var(--radius-md);
 }
 
-/* Edit Order Modal Internal Styles */
 .editOrderForm {
   display: flex;
   flex-direction: column;
@@ -603,7 +597,6 @@
   box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
 }
 
-/* Receipt Modal Styles */
 .receiptModalBody {
   display: flex;
   flex-direction: column;
@@ -772,7 +765,6 @@
   background-color: var(--color-bg-subtle);
 }
 
-/* Delete Dialog */
 .deleteDialog {
   display: flex;
   flex-direction: column;

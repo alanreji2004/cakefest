@@ -1,16 +1,16 @@
-import { 
-  collection, 
-  doc, 
+import {
+  collection,
+  doc,
   setDoc,
-  updateDoc, 
-  deleteDoc, 
-  getDocs, 
+  updateDoc,
+  deleteDoc,
+  getDocs,
   getDoc,
-  query, 
-  where, 
-  orderBy, 
-  onSnapshot, 
-  runTransaction, 
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  runTransaction,
   serverTimestamp,
   writeBatch
 } from 'firebase/firestore';
@@ -22,24 +22,11 @@ const ORDERS_COLLECTION = 'orders';
 const SETTINGS_COLLECTION = 'settings';
 const TOKEN_COUNTER_DOC = 'tokenCounter';
 
-/**
- * Places an order using an atomic Firestore transaction.
- * Strictly guarantees unique, consecutive token numbers starting at 0 (0, 1, 2, 3, 4...).
- * Prevents race conditions from simultaneous customer submissions.
- * 
- * @param {Object} orderPayload
- * @param {string} orderPayload.customerName
- * @param {string} orderPayload.mobileNumber
- * @param {Array<Object>} orderPayload.items - array of items in cart
- * @param {string} [orderPayload.notes]
- * @returns {Promise<{ success: boolean, orderId: string, tokenNumber: number, orderData: Object }>}
- */
 export async function placeOrderWithAtomicToken({ customerName, mobileNumber, items, notes = '' }) {
   if (!items || !items.length) {
     throw new Error('Cannot place an empty order. Please select at least one cake.');
   }
 
-  // Pre-calculate and create snapshot representations of each item
   const itemSnapshots = items.map((item) => {
     const price = Number(item.price) || 0;
     const quantity = Number(item.quantity) || 1;
@@ -86,15 +73,13 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
       totalItems,
       totalAmount,
       notes: notes.trim(),
-      status: 'active', // 'active' | 'completed' | 'cancelled'
+      status: 'active',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
 
-    // Save the order
     transaction.set(newOrderRef, orderData);
 
-    // Increment atomic counter to next consecutive integer
     transaction.set(counterRef, {
       currentCount: assignedTokenNumber + 1,
       lastAssignedToken: assignedTokenNumber,
@@ -115,12 +100,6 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
   };
 }
 
-/**
- * Real-time listener for orders with optional filtering
- * @param {Function} callback
- * @param {Object} [filterOptions]
- * @returns {Function} unsubscribe
- */
 export function subscribeToOrders(callback, filterOptions = {}) {
   try {
     let q = query(
@@ -137,7 +116,6 @@ export function subscribeToOrders(callback, filterOptions = {}) {
           ...docSnap.data(),
         }));
 
-        // In-memory filter fallback for complex status / search criteria
         if (filterOptions.status && filterOptions.status !== 'all') {
           orders = orders.filter((o) => (o.status || 'active').toLowerCase() === filterOptions.status.toLowerCase());
         }
@@ -146,7 +124,7 @@ export function subscribeToOrders(callback, filterOptions = {}) {
       },
       (error) => {
         console.error('Error in subscribeToOrders:', error);
-        // Fallback: simple query without orderBy in case index is building
+
         const fallbackQuery = collection(db, ORDERS_COLLECTION);
         return onSnapshot(fallbackQuery, (snap) => {
           const list = snap.docs.map(d => ({ id: d.id, orderId: d.id, ...d.data() }));
@@ -169,10 +147,6 @@ export function subscribeToOrders(callback, filterOptions = {}) {
   }
 }
 
-/**
- * Get single order by ID
- * @param {string} orderId
- */
 export async function getOrderById(orderId) {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
   const snap = await getDoc(docRef);
@@ -182,22 +156,9 @@ export async function getOrderById(orderId) {
   return { id: snap.id, ...snap.data() };
 }
 
-/**
- * Update an existing order (Customer info and/or line items)
- * Preserves original token number and original creation timestamp!
- * 
- * @param {string} orderId
- * @param {Object} updatePayload
- * @param {string} updatePayload.customerName
- * @param {string} updatePayload.mobileNumber
- * @param {Array<Object>} updatePayload.items
- * @param {string} [updatePayload.status]
- * @param {string} [updatePayload.notes]
- */
 export async function updateOrder(orderId, updatePayload) {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
 
-  // Recalculate line items
   const recalculatedItems = (updatePayload.items || []).map((item) => {
     const price = Number(item.priceSnapshot !== undefined ? item.priceSnapshot : item.price) || 0;
     const quantity = Number(item.quantity) || 1;
@@ -244,11 +205,6 @@ export async function updateOrder(orderId, updatePayload) {
   return true;
 }
 
-/**
- * Update order status ('active', 'completed', 'cancelled')
- * @param {string} orderId
- * @param {'active'|'completed'|'cancelled'} status
- */
 export async function updateOrderStatus(orderId, status) {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
   await updateDoc(docRef, {
@@ -266,11 +222,6 @@ export async function updateOrderStatus(orderId, status) {
   return true;
 }
 
-/**
- * Delete or soft-delete order
- * @param {string} orderId
- * @param {boolean} softDelete
- */
 export async function deleteOrder(orderId, softDelete = true) {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
 
@@ -299,10 +250,6 @@ export async function deleteOrder(orderId, softDelete = true) {
   return true;
 }
 
-/**
- * Reset token counter document (Admin Danger Zone only)
- * @param {number} newCount
- */
 export async function resetTokenCounter(newCount = 0) {
   const counterRef = doc(db, SETTINGS_COLLECTION, TOKEN_COUNTER_DOC);
   await setDoc(counterRef, {
@@ -321,9 +268,6 @@ export async function resetTokenCounter(newCount = 0) {
   return true;
 }
 
-/**
- * Get current token counter value
- */
 export async function getCurrentTokenCounter() {
   const counterRef = doc(db, SETTINGS_COLLECTION, TOKEN_COUNTER_DOC);
   const snap = await getDoc(counterRef);
@@ -333,16 +277,11 @@ export async function getCurrentTokenCounter() {
   return 0;
 }
 
-/**
- * Delete all orders from Firestore (Admin Danger Zone operation)
- * Batch deletes documents safely.
- */
 export async function deleteAllOrders() {
   const snapshot = await getDocs(collection(db, ORDERS_COLLECTION));
-  
+
   if (snapshot.empty) return 0;
 
-  // Batch delete in chunks of 450 (Firestore limit is 500 per batch)
   const docs = snapshot.docs;
   let deletedCount = 0;
 
@@ -364,9 +303,6 @@ export async function deleteAllOrders() {
   return deletedCount;
 }
 
-/**
- * Clear only cancelled/archived orders
- */
 export async function clearArchivedOrders() {
   const q = query(collection(db, ORDERS_COLLECTION), where('status', '==', 'cancelled'));
   const snap = await getDocs(q);

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Cake, 
-  ShoppingBag, 
-  AlertTriangle, 
-  LogOut, 
+import {
+  LayoutDashboard,
+  Cake,
+  ShoppingBag,
+  AlertTriangle,
+  LogOut,
   ExternalLink,
   ShieldAlert,
   Menu,
@@ -47,8 +47,8 @@ export default function AdminHeader() {
             </div>
           </Link>
 
-          <button 
-            type="button" 
+          <button
+            type="button"
             className={styles.mobileToggle}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation"

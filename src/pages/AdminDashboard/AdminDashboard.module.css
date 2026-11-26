@@ -74,7 +74,6 @@
   background-color: var(--color-primary-dark);
 }
 
-/* Stats Cards Grid */
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -157,7 +156,6 @@
   font-weight: 600;
 }
 
-/* Status Breakdown */
 .statusBreakdown {
   display: flex;
   align-items: center;
@@ -201,7 +199,6 @@
   color: var(--color-border);
 }
 
-/* Section Card */
 .sectionCard {
   background-color: #ffffff;
   border: 1px solid var(--color-border);
@@ -274,7 +271,6 @@
   text-decoration: underline;
 }
 
-/* Table */
 .tableResponsive {
   overflow-x: auto;
 }
@@ -361,7 +357,6 @@
   background-color: #fde68a;
 }
 
-/* Empty Table */
 .emptyTable {
   padding: 48px 16px;
   display: flex;
@@ -388,7 +383,6 @@
   max-width: 420px;
 }
 
-/* Nav Cards Grid */
 .navCardsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

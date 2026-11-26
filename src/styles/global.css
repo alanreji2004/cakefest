@@ -63,7 +63,6 @@ img {
   display: block;
 }
 
-/* Utilities */
 .container {
   width: 100%;
   max-width: var(--max-width-customer);
@@ -94,7 +93,6 @@ img {
   border: 0;
 }
 
-/* Badge helpers */
 .badge {
   display: inline-flex;
   align-items: center;

@@ -7,6 +7,10 @@ const ToastContext = createContext(null);
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
+  const removeToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
   const addToast = useCallback((message, type = 'info', duration = 4000) => {
     const id = Date.now() + Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -16,11 +20,7 @@ export function ToastProvider({ children }) {
         removeToast(id);
       }, duration);
     }
-  }, []);
-
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
+  }, [removeToast]);
 
   const toast = {
     success: (msg, duration) => addToast(msg, 'success', duration),
@@ -42,9 +42,9 @@ export function ToastProvider({ children }) {
               {t.type === 'info' && <Info size={18} />}
             </span>
             <span className={styles.message}>{t.message}</span>
-            <button 
-              className={styles.closeBtn} 
-              onClick={() => removeToast(t.id)} 
+            <button
+              className={styles.closeBtn}
+              onClick={() => removeToast(t.id)}
               aria-label="Close notification"
             >
               <X size={14} />

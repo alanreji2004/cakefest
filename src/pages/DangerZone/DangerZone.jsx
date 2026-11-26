@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  AlertTriangle, 
-  RotateCcw, 
-  Trash2, 
-  Download, 
-  History, 
-  FileJson, 
-  FileSpreadsheet, 
+import {
+  AlertTriangle,
+  RotateCcw,
+  Trash2,
+  Download,
+  History,
+  FileJson,
+  FileSpreadsheet,
   ShieldAlert
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
@@ -14,10 +14,10 @@ import ResetCounterModal from './ResetCounterModal';
 import WipeOrdersModal from './WipeOrdersModal';
 import Modal from '../../components/Modal/Modal';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
-import { 
-  getCurrentTokenCounter, 
-  clearArchivedOrders, 
-  subscribeToOrders 
+import {
+  getCurrentTokenCounter,
+  clearArchivedOrders,
+  subscribeToOrders
 } from '../../services/orderService';
 import { subscribeToAdminLogs } from '../../services/adminLogService';
 import { exportOrdersToCSV, exportOrdersToJSON, formatDateTime } from '../../utils/exportUtils';
@@ -30,7 +30,6 @@ export default function DangerZone() {
   const [tokenCounterValue, setTokenCounterValue] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Modal states
   const [isResetCounterOpen, setIsResetCounterOpen] = useState(false);
   const [isWipeOrdersOpen, setIsWipeOrdersOpen] = useState(false);
   const [isClearArchivedOpen, setIsClearArchivedOpen] = useState(false);
@@ -39,18 +38,16 @@ export default function DangerZone() {
   const toast = useToast();
 
   useEffect(() => {
-    // 1. Fetch current token counter
+
     getCurrentTokenCounter()
       .then((val) => setTokenCounterValue(val))
       .catch((err) => console.error(err));
 
-    // 2. Subscribe to orders
     const unsubOrders = subscribeToOrders((data) => {
       setOrders(data);
       setLoading(false);
     });
 
-    // 3. Subscribe to admin audit logs
     const unsubLogs = subscribeToAdminLogs((data) => {
       setLogs(data);
     }, 40);
@@ -91,7 +88,7 @@ export default function DangerZone() {
       <AdminHeader />
 
       <main className={`container-admin ${styles.mainContent}`}>
-        {/* Warning Banner Header */}
+
         <div className={styles.dangerHeaderBanner}>
           <div className={styles.dangerBannerIcon}>
             <ShieldAlert size={36} />
@@ -193,7 +190,6 @@ export default function DangerZone() {
                 </div>
               </div>
 
-              {/* Section C: Export and Maintenance Operations */}
               <div className={styles.operationCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardHeaderLeft}>
@@ -261,7 +257,6 @@ export default function DangerZone() {
               </div>
             </div>
 
-            {/* Right Column: Administrative Activity & Audit Logs */}
             <div className={styles.logsColumn}>
               <div className={styles.logsCard}>
                 <div className={styles.logsHeader}>
@@ -304,7 +299,6 @@ export default function DangerZone() {
         )}
       </main>
 
-      {/* Reset Counter Modal */}
       <ResetCounterModal
         isOpen={isResetCounterOpen}
         onClose={() => setIsResetCounterOpen(false)}
@@ -325,7 +319,6 @@ export default function DangerZone() {
         }}
       />
 
-      {/* Clear Archived Orders Modal */}
       <Modal
         isOpen={isClearArchivedOpen}
         onClose={() => setIsClearArchivedOpen(false)}

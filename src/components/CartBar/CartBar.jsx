@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingBag, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/currency';
 import styles from './CartBar.module.css';
@@ -10,9 +10,8 @@ export default function CartBar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Hide on checkout / confirmation / admin pages
-  const isHiddenPage = location.pathname.startsWith('/admin') || 
-                       location.pathname === '/checkout' || 
+  const isHiddenPage = location.pathname.startsWith('/admin') ||
+                       location.pathname === '/checkout' ||
                        location.pathname === '/order-success';
 
   if (isCartEmpty || isHiddenPage) {

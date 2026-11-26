@@ -8,11 +8,11 @@ import styles from './DangerZone.module.css';
 
 const CONFIRMATION_PHRASE = 'DELETE ALL ST MARYS ORDERS';
 
-export default function WipeOrdersModal({ 
-  isOpen, 
-  onClose, 
-  allOrders = [], 
-  onWipeCompleted 
+export default function WipeOrdersModal({
+  isOpen,
+  onClose,
+  allOrders = [],
+  onWipeCompleted
 }) {
   const { reauthenticate } = useAuth();
   const [typedPhrase, setTypedPhrase] = useState('');
@@ -43,15 +43,13 @@ export default function WipeOrdersModal({
     setIsSubmitting(true);
 
     try {
-      // 1. Verify admin password
+
       await reauthenticate(adminPassword);
 
-      // 2. Automatically trigger safety backup download if not yet downloaded
       if (!backupDownloaded && allOrders.length > 0) {
         exportOrdersToJSON(allOrders, `st_marys_orders_auto_backup_${Date.now()}.json`);
       }
 
-      // 3. Batch delete all orders from Firestore
       const deletedCount = await deleteAllOrders();
 
       if (onWipeCompleted) onWipeCompleted(deletedCount);
@@ -90,7 +88,6 @@ export default function WipeOrdersModal({
           </div>
         </div>
 
-        {/* Safety Backup Prompt */}
         <div className={styles.backupPromptBox}>
           <div className={styles.backupLeft}>
             <Download size={18} className={styles.backupIcon} />

@@ -3,14 +3,6 @@ import QuantitySelector from '../QuantitySelector/QuantitySelector';
 import { formatCurrency } from '../../utils/currency';
 import styles from './CakeCard.module.css';
 
-/**
- * Modern Cake Card Component
- * @param {Object} props
- * @param {Object} props.cake
- * @param {number} props.quantity
- * @param {Function} props.onAdd
- * @param {Function} props.onRemove
- */
 export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
   const [imgError, setImgError] = useState(false);
   const isAvailable = cake.isActive !== false;

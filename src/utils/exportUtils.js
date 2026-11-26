@@ -1,8 +1,4 @@
-/**
- * Format Firestore timestamp or Date to human readable string
- * @param {any} timestamp
- * @returns {string}
- */
+
 export function formatDateTime(timestamp) {
   if (!timestamp) return 'N/A';
   let date;
@@ -28,11 +24,6 @@ export function formatDateTime(timestamp) {
   }).format(date);
 }
 
-/**
- * Export orders array as a downloadable CSV file
- * @param {Array<Object>} orders
- * @param {string} filename
- */
 export function exportOrdersToCSV(orders = [], filename = `st_marys_cakefest_orders_${Date.now()}.csv`) {
   const headers = [
     'Token Number',
@@ -79,11 +70,6 @@ export function exportOrdersToCSV(orders = [], filename = `st_marys_cakefest_ord
   URL.revokeObjectURL(url);
 }
 
-/**
- * Export orders array as a downloadable JSON backup
- * @param {Array<Object>} orders
- * @param {string} filename
- */
 export function exportOrdersToJSON(orders = [], filename = `st_marys_cakefest_backup_${Date.now()}.json`) {
   const exportData = {
     exportedAt: new Date().toISOString(),

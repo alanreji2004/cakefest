@@ -72,7 +72,6 @@
   background-color: #fde047;
 }
 
-/* Search Bar */
 .searchBarRow {
   display: flex;
   align-items: center;
@@ -115,7 +114,6 @@
   color: var(--color-success);
 }
 
-/* Table Card */
 .tableCard {
   background-color: #ffffff;
   border: 1px solid var(--color-border);
@@ -296,7 +294,6 @@
   background-color: #fee2e2;
 }
 
-/* Empty State */
 .emptyState {
   padding: 60px 16px;
   display: flex;
@@ -323,7 +320,6 @@
   margin-bottom: 20px;
 }
 
-/* Modal Form Styles */
 .modalForm {
   display: flex;
   flex-direction: column;
@@ -507,7 +503,6 @@
   background-color: var(--color-primary-dark);
 }
 
-/* Confirm Delete Modal */
 .confirmDeleteModal {
   display: flex;
   flex-direction: column;

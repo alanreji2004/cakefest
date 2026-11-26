@@ -1,8 +1,4 @@
-/**
- * Validate customer name
- * @param {string} name
- * @returns {{ isValid: boolean, error?: string }}
- */
+
 export function validateCustomerName(name) {
   if (!name || typeof name !== 'string') {
     return { isValid: false, error: 'Customer name is required' };
@@ -14,7 +10,7 @@ export function validateCustomerName(name) {
   if (trimmed.length > 60) {
     return { isValid: false, error: 'Name cannot exceed 60 characters' };
   }
-  // Allow letters, spaces, dots, hyphens, and apostrophes
+
   const nameRegex = /^[a-zA-Z\s.'-]+$/;
   if (!nameRegex.test(trimmed)) {
     return { isValid: false, error: 'Name should only contain letters and standard punctuation' };
@@ -22,17 +18,11 @@ export function validateCustomerName(name) {
   return { isValid: true };
 }
 
-/**
- * Validate Indian mobile number
- * Standard: 10 digits, starting with 6, 7, 8, or 9
- * @param {string} phone
- * @returns {{ isValid: boolean, cleaned: string, error?: string }}
- */
 export function validateIndianMobile(phone) {
   if (!phone || typeof phone !== 'string') {
     return { isValid: false, cleaned: '', error: 'Mobile number is required' };
   }
-  // Remove non-digit characters (+91, spaces, dashes)
+
   let cleaned = phone.replace(/\D/g, '');
   if (cleaned.startsWith('91') && cleaned.length === 12) {
     cleaned = cleaned.substring(2);
@@ -55,11 +45,6 @@ export function validateIndianMobile(phone) {
   return { isValid: true, cleaned };
 }
 
-/**
- * Validate cake creation / editing form
- * @param {Object} data
- * @returns {{ isValid: boolean, errors: Object }}
- */
 export function validateCakeData(data) {
   const errors = {};
 

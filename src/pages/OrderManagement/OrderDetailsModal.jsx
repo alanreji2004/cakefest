@@ -29,7 +29,6 @@ export default function OrderDetailsModal({ isOpen, onClose, order }) {
           <span className={styles.receiptFest}>St. Mary's Cake Fest Official Receipt</span>
         </div>
 
-        {/* Token Banner */}
         <div className={styles.tokenReceiptBanner}>
           <span className={styles.tokenReceiptLabel}>ASSIGNED TOKEN NUMBER</span>
           <strong className={styles.tokenReceiptNumber}>{formatTokenNumber(order.tokenNumber)}</strong>
@@ -44,7 +43,6 @@ export default function OrderDetailsModal({ isOpen, onClose, order }) {
           </span>
         </div>
 
-        {/* Meta Info */}
         <div className={styles.receiptMetaGrid}>
           <div>
             <span className={styles.metaLabel}>Customer Name</span>

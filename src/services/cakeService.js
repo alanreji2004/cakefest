@@ -1,14 +1,14 @@
-import { 
-  collection, 
-  doc, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
-  query, 
-  where, 
-  orderBy, 
-  onSnapshot, 
-  serverTimestamp 
+import {
+  collection,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  serverTimestamp
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage, auth } from './firebase';
@@ -16,27 +16,16 @@ import { logAdminAction } from './adminLogService';
 
 const CAKES_COLLECTION = 'cakes';
 
-/**
- * Upload an image file to Firebase Storage
- * @param {File} file
- * @returns {Promise<string>} Download URL
- */
 export async function uploadCakeImage(file) {
   if (!file) return '';
   const timestamp = Date.now();
   const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
   const storageRef = ref(storage, `cakes/${timestamp}_${sanitizedName}`);
-  
+
   const snapshot = await uploadBytes(storageRef, file);
   return getDownloadURL(snapshot.ref);
 }
 
-/**
- * Subscribe to cakes in real-time
- * @param {Function} callback
- * @param {boolean} activeOnly - If true, only active cakes are returned (for customer catalogue)
- * @returns {Function} Unsubscribe function
- */
 export function subscribeToCakes(callback, activeOnly = false) {
   try {
     let q;
@@ -65,11 +54,11 @@ export function subscribeToCakes(callback, activeOnly = false) {
       },
       (error) => {
         console.error('Error in subscribeToCakes:', error);
-        // Fallback: try querying without order if composite index pending
-        const simpleQ = activeOnly 
+
+        const simpleQ = activeOnly
           ? query(collection(db, CAKES_COLLECTION), where('isActive', '==', true))
           : collection(db, CAKES_COLLECTION);
-          
+
         return onSnapshot(simpleQ, (fallbackSnap) => {
           const cakes = fallbackSnap.docs.map((doc) => ({
             id: doc.id,
@@ -90,12 +79,6 @@ export function subscribeToCakes(callback, activeOnly = false) {
   }
 }
 
-/**
- * Add a new cake to Firestore
- * @param {Object} cakeData
- * @param {File} [imageFile]
- * @returns {Promise<string>} cakeId
- */
 export async function addCake(cakeData, imageFile = null) {
   let imageUrl = cakeData.imageUrl || '';
 
@@ -128,12 +111,6 @@ export async function addCake(cakeData, imageFile = null) {
   return docRef.id;
 }
 
-/**
- * Update an existing cake
- * @param {string} cakeId
- * @param {Object} cakeData
- * @param {File} [newImageFile]
- */
 export async function updateCake(cakeId, cakeData, newImageFile = null) {
   let imageUrl = cakeData.imageUrl;
 
@@ -169,11 +146,6 @@ export async function updateCake(cakeId, cakeData, newImageFile = null) {
   return true;
 }
 
-/**
- * Toggle active / deactivated status of a cake
- * @param {string} cakeId
- * @param {boolean} currentStatus
- */
 export async function toggleCakeStatus(cakeId, currentStatus) {
   const docRef = doc(db, CAKES_COLLECTION, cakeId);
   const newStatus = !currentStatus;
@@ -193,11 +165,6 @@ export async function toggleCakeStatus(cakeId, currentStatus) {
   return newStatus;
 }
 
-/**
- * Delete a cake (historical orders retain their snapshot data)
- * @param {string} cakeId
- * @param {string} cakeName
- */
 export async function deleteCake(cakeId, cakeName = '') {
   const docRef = doc(db, CAKES_COLLECTION, cakeId);
   await deleteDoc(docRef);
@@ -212,9 +179,6 @@ export async function deleteCake(cakeId, cakeName = '') {
   return true;
 }
 
-/**
- * Seed initial delicious festive cakes if catalogue is empty
- */
 export async function seedSampleCakes() {
   const sampleCakes = [
     {

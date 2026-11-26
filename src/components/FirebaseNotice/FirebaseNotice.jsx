@@ -25,7 +25,6 @@ export default function FirebaseNotice({ cakesCount = 0 }) {
     }
   };
 
-  // If already has cakes and is configured, don't show banner
   if (cakesCount > 0 && configured) {
     return null;
   }
@@ -38,8 +37,8 @@ export default function FirebaseNotice({ cakesCount = 0 }) {
         </div>
         <div className={styles.textContent}>
           <span className={styles.noticeTitle}>
-            {cakesCount === 0 
-              ? "Welcome to St. Mary's Cake Fest Catalogue" 
+            {cakesCount === 0
+              ? "Welcome to St. Mary's Cake Fest Catalogue"
               : "Firebase Configuration Notice"}
           </span>
           <p className={styles.noticeDesc}>

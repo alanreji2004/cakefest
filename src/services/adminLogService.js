@@ -1,25 +1,17 @@
-import { 
-  collection, 
-  addDoc, 
-  query, 
-  orderBy, 
-  limit, 
-  onSnapshot, 
-  serverTimestamp, 
-  getDocs 
+import {
+  collection,
+  addDoc,
+  query,
+  orderBy,
+  limit,
+  onSnapshot,
+  serverTimestamp,
+  getDocs
 } from 'firebase/firestore';
 import { db } from './firebase';
 
 const LOGS_COLLECTION = 'adminLogs';
 
-/**
- * Record an administrative activity
- * @param {Object} logData
- * @param {string} logData.adminId
- * @param {string} logData.action
- * @param {string} [logData.targetId]
- * @param {string} logData.description
- */
 export async function logAdminAction({ adminId, action, targetId = '', description }) {
   try {
     await addDoc(collection(db, LOGS_COLLECTION), {
@@ -31,16 +23,10 @@ export async function logAdminAction({ adminId, action, targetId = '', descripti
     });
   } catch (error) {
     console.error('Failed to record admin log:', error);
-    // Silent fail so primary administrative action isn't aborted
+
   }
 }
 
-/**
- * Realtime listener for recent administrative logs
- * @param {Function} callback
- * @param {number} maxLogs
- * @returns {Function} unsubscribe
- */
 export function subscribeToAdminLogs(callback, maxLogs = 50) {
   try {
     const q = query(
@@ -70,10 +56,6 @@ export function subscribeToAdminLogs(callback, maxLogs = 50) {
   }
 }
 
-/**
- * Fetch all admin logs
- * @returns {Promise<Array<Object>>}
- */
 export async function getAdminLogs(maxLogs = 100) {
   try {
     const q = query(

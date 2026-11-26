@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Search, 
-  FileDown, 
-  Edit3, 
-  Trash2, 
-  Eye, 
+import {
+  Search,
+  FileDown,
+  Edit3,
+  Trash2,
+  Eye,
   ArrowUpDown,
   ShoppingBag,
   AlertCircle
@@ -27,13 +27,11 @@ export default function OrderManagement() {
   const [availableCakes, setAvailableCakes] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFilter, setDateFilter] = useState('all'); // 'all' | 'today' | 'yesterday'
-  const [sortOrder, setSortOrder] = useState('newest'); // 'newest' | 'oldest'
+  const [dateFilter, setDateFilter] = useState('all');
+  const [sortOrder, setSortOrder] = useState('newest');
 
-  // Modal states
   const [editingOrder, setEditingOrder] = useState(null);
   const [viewingReceiptOrder, setViewingReceiptOrder] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(null);
@@ -57,16 +55,13 @@ export default function OrderManagement() {
     };
   }, []);
 
-  // Filter and sort logic
   const filteredOrders = useMemo(() => {
     let result = [...orders];
 
-    // Status filter
     if (statusFilter !== 'all') {
       result = result.filter((o) => (o.status || 'active').toLowerCase() === statusFilter.toLowerCase());
     }
 
-    // Date filter
     if (dateFilter === 'today') {
       const today = new Date().toDateString();
       result = result.filter((o) => {
@@ -75,7 +70,6 @@ export default function OrderManagement() {
       });
     }
 
-    // Search query: token, customer name, mobile number
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       result = result.filter((o) => {
@@ -93,7 +87,6 @@ export default function OrderManagement() {
       });
     }
 
-    // Sort order
     result.sort((a, b) => {
       const tokenA = Number(a.tokenNumber) || 0;
       const tokenB = Number(b.tokenNumber) || 0;
@@ -119,7 +112,7 @@ export default function OrderManagement() {
       const orderId = deletingOrder.id || deletingOrder.orderId;
       await deleteOrder(orderId, softDelete);
       toast.success(
-        softDelete 
+        softDelete
           ? `Order ${formatTokenNumber(deletingOrder.tokenNumber)} cancelled and archived.`
           : `Order ${formatTokenNumber(deletingOrder.tokenNumber)} permanently deleted.`
       );
@@ -140,7 +133,7 @@ export default function OrderManagement() {
       <AdminHeader />
 
       <main className={`container-admin ${styles.mainContent}`}>
-        {/* Top Header */}
+
         <div className={styles.topHeader}>
           <div>
             <h1 className={styles.pageTitle}>Order Management</h1>
@@ -162,7 +155,6 @@ export default function OrderManagement() {
           </div>
         </div>
 
-        {/* Filter, Search, and Sort Toolbar */}
         <div className={styles.toolbarCard}>
           <div className={styles.searchBox}>
             <Search size={18} className={styles.searchIcon} />
@@ -185,7 +177,7 @@ export default function OrderManagement() {
           </div>
 
           <div className={styles.filterControls}>
-            {/* Status Filter */}
+
             <div className={styles.controlGroup}>
               <span className={styles.controlLabel}>Status:</span>
               <select
@@ -213,7 +205,6 @@ export default function OrderManagement() {
               </select>
             </div>
 
-            {/* Sort Order */}
             <div className={styles.controlGroup}>
               <span className={styles.controlLabel}>Sort:</span>
               <button
@@ -348,7 +339,6 @@ export default function OrderManagement() {
                           </select>
                         </td>
 
-                        {/* Actions */}
                         <td>
                           <div className={styles.actionsGroup}>
                             <button
@@ -389,7 +379,6 @@ export default function OrderManagement() {
         </div>
       </main>
 
-      {/* Edit Order Modal */}
       {editingOrder && (
         <OrderEditModal
           isOpen={Boolean(editingOrder)}
@@ -409,7 +398,6 @@ export default function OrderManagement() {
         />
       )}
 
-      {/* Cancel / Delete Confirmation Dialog */}
       <Modal
         isOpen={Boolean(deletingOrder)}
         onClose={() => setDeletingOrder(null)}

@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Plus, 
-  Search, 
-  Edit3, 
-  Trash2, 
-  ToggleLeft, 
-  ToggleRight, 
-  Sparkles, 
-  Cake as CakeIcon, 
+import {
+  Plus,
+  Search,
+  Edit3,
+  Trash2,
+  ToggleLeft,
+  ToggleRight,
+  Sparkles,
+  Cake as CakeIcon,
   AlertCircle,
   Eye,
   EyeOff
@@ -16,13 +16,13 @@ import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import CakeFormModal from './CakeFormModal';
 import Modal from '../../components/Modal/Modal';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
-import { 
-  subscribeToCakes, 
-  addCake, 
-  updateCake, 
-  toggleCakeStatus, 
-  deleteCake, 
-  seedSampleCakes 
+import {
+  subscribeToCakes,
+  addCake,
+  updateCake,
+  toggleCakeStatus,
+  deleteCake,
+  seedSampleCakes
 } from '../../services/cakeService';
 import { formatCurrency } from '../../utils/currency';
 import { useToast } from '../../context/ToastContext';
@@ -33,15 +33,12 @@ export default function CakeManagement() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Modal states
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [selectedCakeForEdit, setSelectedCakeForEdit] = useState(null);
 
-  // Delete confirmation modal state
   const [cakeToDelete, setCakeToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Seeding state
   const [isSeeding, setIsSeeding] = useState(false);
 
   const toast = useToast();
@@ -50,7 +47,7 @@ export default function CakeManagement() {
     const unsubscribe = subscribeToCakes((fetchedCakes) => {
       setCakes(fetchedCakes);
       setLoading(false);
-    }, false); // Fetch both active and inactive cakes for admin
+    }, false);
 
     return () => unsubscribe();
   }, []);
@@ -127,7 +124,7 @@ export default function CakeManagement() {
       <AdminHeader />
 
       <main className={`container-admin ${styles.mainContent}`}>
-        {/* Top Header */}
+
         <div className={styles.topHeader}>
           <div>
             <h1 className={styles.pageTitle}>Cake Management</h1>
@@ -230,7 +227,7 @@ export default function CakeManagement() {
 
                     return (
                       <tr key={cakeId} className={!isActive ? styles.rowDeactivated : ''}>
-                        {/* Image + Title */}
+
                         <td>
                           <div className={styles.cakeInfoCell}>
                             <img
@@ -327,7 +324,6 @@ export default function CakeManagement() {
         </div>
       </main>
 
-      {/* Add / Edit Cake Form Modal */}
       <CakeFormModal
         isOpen={isFormModalOpen}
         onClose={() => setIsFormModalOpen(false)}

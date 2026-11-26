@@ -6,10 +6,6 @@ const db = admin.firestore();
 
 const ADMIN_EMAIL = 'stmarysyouthassociationkundara@gmail.com';
 
-/**
- * Callable Function: placeOrder
- * Generates consecutive unique token number (0, 1, 2, 3...) using an atomic transaction.
- */
 exports.placeOrder = functions.https.onCall(async (data, _context) => {
   const { customerName, mobileNumber, items, notes } = data;
 
@@ -39,7 +35,6 @@ exports.placeOrder = functions.https.onCall(async (data, _context) => {
       }
     }
 
-    // Build item snapshots
     const itemSnapshots = items.map((item) => {
       const price = Number(item.price) || 0;
       const quantity = Number(item.quantity) || 1;
@@ -72,10 +67,8 @@ exports.placeOrder = functions.https.onCall(async (data, _context) => {
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
 
-    // Save order
     transaction.set(orderRef, orderPayload);
 
-    // Increment atomic counter
     transaction.set(counterRef, {
       currentCount: nextToken + 1,
       lastAssignedToken: nextToken,
@@ -93,10 +86,6 @@ exports.placeOrder = functions.https.onCall(async (data, _context) => {
   });
 });
 
-/**
- * Callable Function: resetCounter
- * Admin only operation to reset the counter
- */
 exports.resetCounter = functions.https.onCall(async (data, context) => {
   if (!context.auth || context.auth.token.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
     throw new functions.https.HttpsError('permission-denied', 'Only authorized administrator can reset counter.');

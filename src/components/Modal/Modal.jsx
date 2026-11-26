@@ -2,16 +2,6 @@ import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import styles from './Modal.module.css';
 
-/**
- * Reusable Accessible Modal Popup Component
- * @param {Object} props
- * @param {boolean} props.isOpen
- * @param {Function} props.onClose
- * @param {string} props.title
- * @param {React.ReactNode} props.children
- * @param {'normal'|'large'|'danger'} [props.variant]
- * @param {string} [props.maxWidth]
- */
 export default function Modal({
   isOpen,
   onClose,
