@@ -53,7 +53,7 @@ export default function Home() {
           </h1>
 
           <p className={styles.heroSubtitle}>
-            Pre-order handcrafted, rich festival plum cakes and artisanal delights for your Christmas & New Year celebrations.
+            Pre-order cakes for your Christmas & New Year celebrations.
           </p>
 
           <div className={styles.eventMeta}>
@@ -64,7 +64,7 @@ export default function Home() {
             <span className={styles.metaDot} aria-hidden="true">•</span>
             <div className={styles.metaItem}>
               <MapPin size={15} className={styles.metaIcon} />
-              <span>Kundara, Kollam</span>
+              <span>St Mary's Jacobite Syrian Cathedral, Kundara</span>
             </div>
           </div>
         </div>
