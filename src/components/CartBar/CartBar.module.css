@@ -21,6 +21,7 @@
 
 .barContainer {
   pointer-events: auto;
+  max-width: 640px;
 }
 
 .cartBar {
@@ -28,18 +29,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+  background: linear-gradient(135deg, #9a3412 0%, #78350f 100%);
   color: #ffffff;
-  padding: 14px 20px;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 10px 25px -5px rgba(180, 83, 9, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+  padding: 13px 20px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 12px 30px -4px rgba(154, 52, 18, 0.42), 0 4px 10px -2px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  cursor: pointer;
 }
 
 .cartBar:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -5px rgba(180, 83, 9, 0.45);
+  box-shadow: 0 16px 36px -4px rgba(154, 52, 18, 0.5);
 }
 
 .cartBar:active {
@@ -49,9 +51,19 @@
 .summaryLeft {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+}
+
+.bagIconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .itemCount {
@@ -61,7 +73,7 @@
 }
 
 .divider {
-  opacity: 0.5;
+  opacity: 0.4;
   font-weight: 300;
 }
 
@@ -92,11 +104,18 @@
 }
 
 @media (max-width: 480px) {
+  .cartBarWrapper {
+    bottom: 12px;
+  }
   .cartBar {
-    padding: 12px 16px;
+    padding: 11px 16px;
   }
   .summaryLeft {
     gap: 8px;
+  }
+  .bagIconWrap {
+    width: 24px;
+    height: 24px;
   }
   .itemCount {
     font-size: 0.8rem;
@@ -105,6 +124,6 @@
     font-size: 0.95rem;
   }
   .actionRight {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 }

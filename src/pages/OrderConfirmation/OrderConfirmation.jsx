@@ -177,10 +177,6 @@ export default function OrderConfirmation() {
                 <span className={styles.summaryLabel}>Subtotal</span>
                 <span className={styles.summaryValue}>{formatCurrency(totalAmount, true)}</span>
               </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>Packaging & Festival Box</span>
-                <span className={styles.freeBadge}>FREE</span>
-              </div>
               <div className={`${styles.summaryRow} ${styles.grandTotalRow}`}>
                 <span className={styles.grandTotalLabel}>Grand Total</span>
                 <span className={styles.grandTotalValue}>{formatCurrency(totalAmount, true)}</span>
@@ -192,7 +188,6 @@ export default function OrderConfirmation() {
           <section className={styles.cardSection}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.cardTitle}>Customer Details</h2>
-              <span className={styles.noLoginBadge}>No Login Required</span>
             </div>
 
             <form onSubmit={handlePlaceOrder} className={styles.form} noValidate>
@@ -236,30 +231,28 @@ export default function OrderConfirmation() {
                 {errors.mobileNumber ? (
                   <span className={styles.fieldError}>{errors.mobileNumber}</span>
                 ) : (
-                  <span className={styles.helperText}>We will send your order token and pickup confirmation here.</span>
+                  <span className={styles.helperText}></span>
                 )}
               </div>
 
-              <div className={styles.formGroup}>
+              {/* <div className={styles.formGroup}>
                 <label htmlFor="orderNotes" className={styles.label}>
                   Special Requests / Pickup Notes (Optional)
                 </label>
                 <textarea
                   id="orderNotes"
                   rows={2}
-                  placeholder="e.g. Prefer pickup on Sunday afternoon after holy Qurbana"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className={styles.textarea}
                   disabled={isSubmitting}
                 />
-              </div>
+              </div> */}
 
               <div className={styles.noticeBox}>
                 <ShieldCheck size={18} className={styles.shieldIcon} />
                 <p className={styles.noticeText}>
-                  Your consecutive festival token number will be generated atomically upon confirmation.
-                  Payment can be completed at the festival pickup counter.
+                  Payment can be completed at the pickup counter.
                 </p>
               </div>
 

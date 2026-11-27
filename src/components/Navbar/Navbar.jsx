@@ -1,14 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, ShieldCheck } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
 import { formatCurrency } from '../../utils/currency';
+import youthLogo from '../../assets/youthlogo.webp';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
-  const { totalItems, totalAmount } = useCart();
-  const { isAdmin } = useAuth();
+  const { totalItems, totalAmount, openCartDrawer } = useCart();
   const location = useLocation();
 
   const isCartPage = location.pathname === '/checkout' || location.pathname === '/cart';
@@ -16,36 +15,34 @@ export default function Navbar() {
   return (
     <header className={styles.header}>
       <div className={`container ${styles.navContainer}`}>
-        <Link to="/" className={styles.brand}>
-          <div className={styles.logoBadge}>
-            <span className={styles.crossSymbol}>✟</span>
+        <Link to="/" className={styles.brand} aria-label="St. Mary's Youth Association Kundara - Cake Fest Home">
+          <div className={styles.logoWrapper}>
+            <img
+              src={youthLogo}
+              alt="St. Mary's Youth Association Logo"
+              className={styles.logoImg}
+            />
           </div>
           <div className={styles.brandText}>
-            <span className={styles.orgName}>ST. MARY'S YOUTH ASSOCIATION, KUNDARA</span>
-            <span className={styles.festTitle}>St. Mary's Cake Fest</span>
+            <span className={styles.orgName}>St. Mary's Youth Association Kundara</span>
+            <span className={styles.festTitle}>Cake Fest 2026</span>
           </div>
         </Link>
 
-        <nav className={styles.navActions}>
-          {isAdmin ? (
-            <Link to="/admin" className={styles.adminBadgeLink} title="Go to Admin Dashboard">
-              <ShieldCheck size={16} />
-              <span>Admin Panel</span>
-            </Link>
-          ) : (
-            <Link to="/admin/login" className={styles.adminLoginLink} title="Administrator Login">
-              <span className={styles.adminText}>Admin</span>
-            </Link>
-          )}
-
+        <nav className={styles.navActions} aria-label="Customer Actions">
           {!isCartPage && totalItems > 0 && (
-            <Link to="/checkout" className={styles.cartButton} aria-label="View Shopping Cart">
+            <button
+              type="button"
+              onClick={openCartDrawer}
+              className={styles.cartButton}
+              aria-label={`View Shopping Cart, ${totalItems} items, ${formatCurrency(totalAmount)}`}
+            >
               <div className={styles.cartIconWrapper}>
-                <ShoppingBag size={18} />
+                <ShoppingBag size={17} strokeWidth={2.2} />
                 <span className={styles.cartBadge}>{totalItems}</span>
               </div>
-              <span className={styles.cartAmount}>{formatCurrency(totalAmount)}</span>
-            </Link>
+              <span className={styles.cartAmount}>{formatCurrency(totalAmount, true)}</span>
+            </button>
           )}
         </nav>
       </div>

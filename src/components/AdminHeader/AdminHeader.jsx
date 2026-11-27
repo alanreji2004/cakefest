@@ -42,7 +42,7 @@ export default function AdminHeader() {
               <ShieldAlert size={20} />
             </div>
             <div className={styles.brandText}>
-              <span className={styles.portalTag}>ST. MARY'S MANAGEMENT</span>
+              <span className={styles.portalTag}>St. Mary's Youth Association Kundara</span>
               <span className={styles.title}>Cake Fest Admin</span>
             </div>
           </Link>

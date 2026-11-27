@@ -1,26 +1,26 @@
 .page {
   min-height: 100vh;
-  padding: 40px 16px 80px;
-  background-color: var(--color-bg-main);
+  padding: clamp(24px, 5vw, 44px) 16px 80px;
+  background-color: var(--color-bg-page);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .container {
-  max-width: 580px;
+  max-width: 560px;
   width: 100%;
 }
 
 .receiptCard {
-  background-color: var(--color-bg-card);
+  background-color: #ffffff;
   border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-card);
   box-shadow: var(--shadow-md);
-  padding: 32px 28px;
+  padding: clamp(20px, 4vw, 32px);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .topStatus {
@@ -28,25 +28,26 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .checkBadge {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-full);
   background-color: var(--color-success-bg);
   color: var(--color-success);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .confirmationHeader {
-  font-size: 1.15rem;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--color-success);
   text-transform: uppercase;
 }
@@ -57,20 +58,21 @@
   font-weight: 600;
 }
 
+/* Token Box */
 .tokenBox {
   background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
   border: 2px dashed #f59e0b;
   border-radius: var(--radius-lg);
-  padding: 20px;
+  padding: 18px 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tokenLabel {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #92400e;
@@ -78,29 +80,31 @@
 }
 
 .tokenNumberWrapper {
-  margin: 4px 0;
+  margin: 2px 0;
 }
 
 .tokenBadge {
-  font-size: 3rem;
+  font-size: clamp(2.4rem, 6vw, 3.2rem);
   font-weight: 900;
   color: #78350f;
   letter-spacing: 0.04em;
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   line-height: 1;
 }
 
 .tokenNote {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: #92400e;
   font-weight: 500;
+  max-width: 320px;
 }
 
+/* Details Grid */
 .detailsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  padding: 16px;
+  gap: 12px;
+  padding: 14px;
   background-color: var(--color-bg-subtle);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
@@ -113,107 +117,122 @@
 }
 
 .detailLabel {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  font-weight: 500;
+  font-size: 0.72rem;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .detailValue {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   color: var(--color-text-main);
+  font-weight: 600;
+  word-break: break-word;
 }
 
+/* Items Breakdown */
 .itemsSection {
-  border-top: 1px solid var(--color-border);
-  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .itemsTitle {
+  font-family: var(--font-heading);
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--color-text-main);
-  margin-bottom: 12px;
+  margin: 0;
 }
 
 .itemsTable {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .itemRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.88rem;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed var(--color-border-subtle);
+  padding: 8px 10px;
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
 }
 
 .itemNameCol {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 6px;
   flex: 1;
+  min-width: 0;
 }
 
 .itemNameText {
   font-weight: 600;
   color: var(--color-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .itemWeightText {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--color-text-muted);
 }
 
 .itemQtyCol {
-  font-weight: 600;
   color: var(--color-text-muted);
-  padding: 0 16px;
+  font-size: 0.8rem;
+  margin: 0 10px;
+  flex-shrink: 0;
 }
 
 .itemSubtotalCol {
   font-weight: 700;
   color: var(--color-text-main);
+  flex-shrink: 0;
 }
 
 .totalRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 2px solid var(--color-border);
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
 }
 
 .totalLabel {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--color-text-main);
 }
 
 .totalAmount {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--color-primary);
 }
 
+/* Pickup Box */
 .pickupBox {
-  background-color: var(--color-bg-subtle);
-  border: 1px solid var(--color-border);
+  background-color: #fffdfa;
+  border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
   padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .pickupHeader {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-primary);
-  margin-bottom: 4px;
-  text-transform: uppercase;
+  color: var(--color-primary-dark);
 }
 
 .pickupIcon {
@@ -221,64 +240,100 @@
 }
 
 .pickupAddress {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.84rem;
   color: var(--color-text-main);
-  line-height: 1.4;
+  font-weight: 500;
+  margin: 0;
 }
 
 .pickupNote {
   font-size: 0.78rem;
   color: var(--color-text-muted);
-  margin-top: 6px;
+  margin: 0;
+  line-height: 1.4;
 }
 
+/* Action Buttons */
 .actionButtons {
   display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.printBtn,
+.homeBtn {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 24px;
+  gap: 8px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
 }
 
 .printBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   background-color: #ffffff;
   color: var(--color-text-main);
   border: 1px solid var(--color-border);
-  padding: 12px 20px;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 600;
   box-shadow: var(--shadow-xs);
-  transition: all var(--transition-fast);
 }
 
 .printBtn:hover {
   background-color: var(--color-bg-subtle);
-  border-color: var(--color-text-tertiary);
+  border-color: #d6d3d1;
 }
 
 .homeBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   background-color: var(--color-primary);
   color: #ffffff;
-  padding: 12px 24px;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 700;
-  box-shadow: 0 4px 10px rgba(180, 83, 9, 0.25);
-  transition: all var(--transition-fast);
+  box-shadow: 0 2px 8px rgba(146, 64, 14, 0.2);
 }
 
 .homeBtn:hover {
   background-color: var(--color-primary-dark);
 }
 
+/* Fallback Card */
+.fallbackContainer {
+  display: flex;
+  justify-content: center;
+  padding: 60px 16px;
+}
+
+.fallbackCard {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 40px 24px;
+  text-align: center;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fallbackIcon {
+  color: var(--color-success);
+}
+
+.fallbackTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.fallbackText {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+/* Print Optimization */
 @media print {
   body {
     background-color: #ffffff !important;
@@ -286,24 +341,31 @@
   .page {
     padding: 0 !important;
   }
+  .actionButtons,
+  header,
+  aside {
+    display: none !important;
+  }
   .receiptCard {
     box-shadow: none !important;
-    border: 1px solid #ccc !important;
+    border: 1px solid #cccccc !important;
     padding: 16px !important;
-  }
-  .actionButtons, header, nav, aside {
-    display: none !important;
   }
 }
 
+/* Mobile Responsiveness (320px - 480px) */
 @media (max-width: 480px) {
-  .receiptCard {
-    padding: 24px 18px;
-  }
-  .tokenBadge {
-    font-size: 2.5rem;
-  }
   .detailsGrid {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .actionButtons {
+    flex-direction: column;
+  }
+
+  .receiptCard {
+    padding: 16px;
+    border-radius: var(--radius-lg);
   }
 }

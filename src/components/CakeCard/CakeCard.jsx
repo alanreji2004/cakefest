@@ -31,7 +31,7 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
 
       <div className={styles.content}>
         <div className={styles.details}>
-          <div className={styles.headerRow}>
+          <div className={styles.titleRow}>
             <h3 className={styles.title}>{cake.name}</h3>
           </div>
 
@@ -47,6 +47,7 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
 
         <div className={styles.actionRow}>
           <div className={styles.priceContainer}>
+            <span className={styles.priceLabel}>Price</span>
             <span className={styles.price}>{formatCurrency(cake.price)}</span>
           </div>
 
@@ -59,7 +60,7 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
                 size="normal"
               />
             ) : (
-              <span className={styles.soldOutText}>Currently Unavailable</span>
+              <span className={styles.soldOutText}>Sold Out</span>
             )}
           </div>
         </div>

@@ -1,6 +1,6 @@
 # St. Mary's Cake Fest – Complete Ordering and Management System
 
-**Organization:** St. Mary's Orthodox Syrian Youth Association, Kundara  
+**Organization:** St. Mary's Youth Association Kundara  
 **Event:** St. Mary's Cake Fest  
 **Platform:** Real-time Cake Ordering, Consecutive Token Generation, and Complete Administration Suite
 
@@ -239,5 +239,5 @@ firebase deploy --only hosting
 
 ---
 
-**St. Mary's Orthodox Syrian Youth Association, Kundara**  
+**St. Mary's Youth Association Kundara**  
 *Festive Greetings & Happy Cake Fest!*

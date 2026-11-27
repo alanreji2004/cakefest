@@ -20,6 +20,8 @@ export function CartProvider({ children }) {
     return [];
   });
 
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+
   useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
@@ -39,7 +41,6 @@ export function CartProvider({ children }) {
       const index = prev.findIndex((i) => i.id === id || i.cakeId === id);
 
       if (index > -1) {
-
         const updated = [...prev];
         const existing = updated[index];
         const newQty = existing.quantity + 1;
@@ -50,7 +51,6 @@ export function CartProvider({ children }) {
         };
         return updated;
       } else {
-
         const price = Number(cake.price) || 0;
         return [
           ...prev,
@@ -78,8 +78,11 @@ export function CartProvider({ children }) {
 
       const item = prev[index];
       if (item.quantity <= 1) {
-
-        return prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId);
+        const next = prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId);
+        if (next.length === 0) {
+          setIsCartDrawerOpen(false);
+        }
+        return next;
       } else {
         const updated = [...prev];
         const newQty = item.quantity - 1;
@@ -115,17 +118,27 @@ export function CartProvider({ children }) {
   };
 
   const deleteItem = (cakeId) => {
-    setCartItems((prev) => prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId));
+    setCartItems((prev) => {
+      const next = prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId);
+      if (next.length === 0) {
+        setIsCartDrawerOpen(false);
+      }
+      return next;
+    });
   };
 
   const clearCart = () => {
     setCartItems([]);
+    setIsCartDrawerOpen(false);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
     } catch {
-
+      // ignore
     }
   };
+
+  const openCartDrawer = () => setIsCartDrawerOpen(true);
+  const closeCartDrawer = () => setIsCartDrawerOpen(false);
 
   const totalItems = calculateTotalItems(cartItems);
   const totalAmount = calculateGrandTotal(cartItems);
@@ -138,6 +151,9 @@ export function CartProvider({ children }) {
         totalItems,
         totalAmount,
         isCartEmpty,
+        isCartDrawerOpen,
+        openCartDrawer,
+        closeCartDrawer,
         getItemQuantity,
         addItem,
         removeItem,

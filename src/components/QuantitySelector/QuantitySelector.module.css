@@ -1,4 +1,3 @@
-
 .addButton {
   display: inline-flex;
   align-items: center;
@@ -6,8 +5,8 @@
   gap: 4px;
   background-color: #ffffff;
   color: var(--color-primary);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--color-primary-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   font-weight: 700;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
@@ -16,9 +15,8 @@
 
 .addButton:hover:not(:disabled) {
   border-color: var(--color-primary);
-  background-color: #fffdfa;
+  background-color: var(--color-primary-light);
   transform: translateY(-1px);
-  box-shadow: 0 3px 6px rgba(180, 83, 9, 0.12);
 }
 
 .addButton:active:not(:disabled) {
@@ -26,12 +24,14 @@
 }
 
 .plusIcon {
-  font-size: 1.1rem;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1;
 }
 
 .addText {
   letter-spacing: 0.04em;
+  font-size: 0.82rem;
 }
 
 .counterContainer {
@@ -41,7 +41,7 @@
   background-color: #ffffff;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
-  box-shadow: 0 2px 5px rgba(180, 83, 9, 0.15);
+  box-shadow: 0 1px 3px rgba(146, 64, 14, 0.1);
   user-select: none;
   overflow: hidden;
 }
@@ -59,68 +59,89 @@
   background-color: var(--color-primary-light);
 }
 
+.counterBtn:active:not(:disabled) {
+  background-color: #fde68a;
+}
+
 .countDisplay {
   font-weight: 700;
   color: var(--color-primary-dark);
   text-align: center;
 }
 
+/* Normal Size (Used in Cake Card) */
 .normal {
-  min-width: 96px;
-  height: 36px;
-  font-size: 0.85rem;
+  min-width: 90px;
+  height: 34px;
 }
 
 .normal.addButton {
-  padding: 0 16px;
+  padding: 0 14px;
 }
 
 .normal .counterBtn {
-  width: 32px;
-  height: 36px;
+  width: 30px;
+  height: 34px;
 }
 
 .normal .countDisplay {
-  min-width: 28px;
-  font-size: 0.95rem;
+  min-width: 26px;
+  font-size: 0.9rem;
 }
 
+/* Small Size (Used in CartDrawer and OrderConfirmation) */
 .small {
-  min-width: 80px;
-  height: 30px;
+  min-width: 78px;
+  height: 28px;
   font-size: 0.78rem;
 }
 
 .small.addButton {
-  padding: 0 12px;
-}
-
-.small .counterBtn {
-  width: 26px;
-  height: 30px;
-}
-
-.small .countDisplay {
-  min-width: 24px;
-  font-size: 0.85rem;
-}
-
-.compact {
-  min-width: 72px;
-  height: 28px;
-  font-size: 0.75rem;
-}
-
-.compact.addButton {
   padding: 0 10px;
 }
 
-.compact .counterBtn {
-  width: 22px;
+.small .counterBtn {
+  width: 24px;
   height: 28px;
 }
 
-.compact .countDisplay {
-  min-width: 20px;
-  font-size: 0.8rem;
+.small .countDisplay {
+  min-width: 22px;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 480px) {
+  .normal {
+    min-width: 84px;
+    height: 32px;
+  }
+
+  .normal .counterBtn {
+    width: 27px;
+    height: 32px;
+  }
+
+  .normal.addButton {
+    padding: 0 10px;
+  }
+
+  .addText {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .normal {
+    min-width: 78px;
+    height: 30px;
+  }
+
+  .normal .counterBtn {
+    width: 24px;
+    height: 30px;
+  }
+
+  .normal.addButton {
+    padding: 0 8px;
+  }
 }

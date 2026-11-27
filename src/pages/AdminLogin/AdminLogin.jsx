@@ -75,7 +75,7 @@ export default function AdminLogin() {
           <div className={styles.logoBadge}>
             <ShieldCheck size={28} />
           </div>
-          <span className={styles.orgTag}>ST. MARY'S YOUTH ASSOCIATION, KUNDARA</span>
+          <span className={styles.orgTag}>St. Mary's Youth Association Kundara</span>
           <h1 className={styles.title}>
             {isFirstTimeSetup ? 'Initialize Admin Account' : 'Admin Portal Login'}
           </h1>

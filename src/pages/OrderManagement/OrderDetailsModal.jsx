@@ -25,7 +25,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order }) {
           <div className={styles.receiptLogoBadge}>
             <span>✟</span>
           </div>
-          <h2 className={styles.receiptOrg}>St. Mary's Youth Association, Kundara</h2>
+          <h2 className={styles.receiptOrg}>St. Mary's Youth Association Kundara</h2>
           <span className={styles.receiptFest}>St. Mary's Cake Fest Official Receipt</span>
         </div>
 

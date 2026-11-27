@@ -18,10 +18,10 @@ export default function OrderSuccess() {
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#b45309', '#d97706', '#f59e0b', '#10b981', '#ffffff'],
+        colors: ['#9a3412', '#c2410c', '#f59e0b', '#10b981', '#ffffff'],
       });
     } catch {
-
+      // Confetti fallback
     }
   }, []);
 
@@ -44,7 +44,7 @@ export default function OrderSuccess() {
   }
 
   const formattedToken = formatTokenNumber(tokenNumber !== undefined ? tokenNumber : order.tokenNumber);
-  const orderDate = formatDateTime(order.createdAt || new Date());
+  const orderDate = formatDateTime(order.createdAt);
 
   const handlePrint = () => {
     window.print();
@@ -61,7 +61,7 @@ export default function OrderSuccess() {
               <CheckCircle2 size={28} />
             </div>
             <span className={styles.confirmationHeader}>YOUR ORDER IS CONFIRMED</span>
-            <p className={styles.orgHeader}>St. Mary's Youth Association, Kundara</p>
+            <p className={styles.orgHeader}>St. Mary's Youth Association Kundara</p>
           </div>
 
           <div className={styles.tokenBox}>
@@ -132,7 +132,7 @@ export default function OrderSuccess() {
               <span>Festival Pickup Location</span>
             </div>
             <p className={styles.pickupAddress}>
-              St. Mary's Orthodox Syrian Youth Association Hall, Kundara, Kollam, Kerala.
+              St. Mary's Youth Association Hall, Kundara, Kollam, Kerala.
             </p>
             <p className={styles.pickupNote}>
               Kindly make payment via UPI or Cash at the counter upon collecting your freshly baked cakes.
