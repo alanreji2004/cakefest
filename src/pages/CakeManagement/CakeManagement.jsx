@@ -169,6 +169,9 @@ export default function CakeManagement() {
             </div>
           ) : (
             <div className={styles.tableResponsive}>
+              <div className={styles.mobileScrollHint}>
+                <span>⇄ Swipe horizontally to view full cake details & actions</span>
+              </div>
               <table className={styles.table}>
                 <thead>
                   <tr>

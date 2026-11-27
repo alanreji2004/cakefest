@@ -251,6 +251,9 @@ export default function OrderManagement() {
             </div>
           ) : (
             <div className={styles.tableResponsive}>
+              <div className={styles.mobileScrollHint}>
+                <span>⇄ Swipe horizontally to view all order details & actions</span>
+              </div>
               <table className={styles.table}>
                 <thead>
                   <tr>
