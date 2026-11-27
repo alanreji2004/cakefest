@@ -167,7 +167,7 @@ export default function DangerZone() {
 
                 <div className={styles.cardBody}>
                   <p className={styles.desc}>
-                    Batch deletes all customer order records from the festival database.
+                    Batch deletes all customer order records from the festival database and automatically resets the token counter to 1 (starting at #001).
                     An offline JSON backup will be generated and saved automatically.
                     Cake catalogue and administrator credentials are <strong>never</strong> deleted.
                   </p>
@@ -315,7 +315,8 @@ export default function DangerZone() {
         onClose={() => setIsWipeOrdersOpen(false)}
         allOrders={orders}
         onWipeCompleted={(count) => {
-          toast.success(`Successfully deleted ${count} orders. Backup was saved.`);
+          setTokenCounterValue(1);
+          toast.success(`Successfully purged ${count} orders. Counter automatically reset to start from #001.`);
         }}
       />
 

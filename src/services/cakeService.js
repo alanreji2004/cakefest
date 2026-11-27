@@ -4,6 +4,10 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  getDoc,
+  setDoc,
+  getDocs,
+  writeBatch,
   query,
   where,
   orderBy,
@@ -282,4 +286,163 @@ export async function seedSampleCakes() {
   });
 
   return sampleCakes.length;
+}
+
+// -------------------------------------------------------------
+// FESTIVAL CATEGORIES MANAGEMENT
+// -------------------------------------------------------------
+
+export const DEFAULT_FESTIVAL_CATEGORIES = [
+  'Plum Cake',
+  'Fruit Cake',
+  'Cream Cake',
+  'Special'
+];
+
+const SETTINGS_COLLECTION = 'settings';
+const CATEGORIES_DOC = 'categories';
+
+export function subscribeToCategories(callback) {
+  try {
+    const docRef = doc(db, SETTINGS_COLLECTION, CATEGORIES_DOC);
+    return onSnapshot(
+      docRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.list) && data.list.length > 0) {
+            callback(data.list);
+            return;
+          }
+        }
+        callback(DEFAULT_FESTIVAL_CATEGORIES);
+      },
+      (error) => {
+        console.error('Error subscribing to categories:', error);
+        callback(DEFAULT_FESTIVAL_CATEGORIES);
+      }
+    );
+  } catch (err) {
+    console.error('Categories subscription error:', err);
+    callback(DEFAULT_FESTIVAL_CATEGORIES);
+    return () => {};
+  }
+}
+
+export async function getFestivalCategories() {
+  try {
+    const docRef = doc(db, SETTINGS_COLLECTION, CATEGORIES_DOC);
+    const snap = await getDoc(docRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      if (Array.isArray(data.list) && data.list.length > 0) {
+        return data.list;
+      }
+    }
+    return DEFAULT_FESTIVAL_CATEGORIES;
+  } catch (err) {
+    console.error('Error fetching categories:', err);
+    return DEFAULT_FESTIVAL_CATEGORIES;
+  }
+}
+
+export async function saveFestivalCategories(categoriesList) {
+  if (!Array.isArray(categoriesList)) {
+    throw new Error('Categories must be an array.');
+  }
+
+  const seen = new Set();
+  const cleaned = [];
+  for (const cat of categoriesList) {
+    if (typeof cat === 'string') {
+      const trimmed = cat.trim();
+      const lower = trimmed.toLowerCase();
+      if (trimmed && !seen.has(lower)) {
+        seen.add(lower);
+        cleaned.push(trimmed);
+      }
+    }
+  }
+
+  const finalCategories = cleaned.length > 0 ? cleaned : DEFAULT_FESTIVAL_CATEGORIES;
+
+  const docRef = doc(db, SETTINGS_COLLECTION, CATEGORIES_DOC);
+  await setDoc(
+    docRef,
+    {
+      list: finalCategories,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+
+  await logAdminAction({
+    adminId: auth.currentUser?.email || 'admin',
+    action: 'UPDATE_CATEGORIES',
+    targetId: 'categories',
+    description: `Updated festival categories (${finalCategories.length} categories: ${finalCategories.join(', ')})`,
+  });
+
+  return finalCategories;
+}
+
+export async function addFestivalCategory(newCategory) {
+  const current = await getFestivalCategories();
+  const trimmed = (newCategory || '').trim();
+  if (!trimmed) {
+    throw new Error('Category name cannot be empty.');
+  }
+  if (current.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+    throw new Error(`Category "${trimmed}" already exists.`);
+  }
+  const updated = [...current, trimmed];
+  return await saveFestivalCategories(updated);
+}
+
+export async function removeFestivalCategory(categoryToRemove) {
+  const current = await getFestivalCategories();
+  const updated = current.filter(
+    (c) => c.toLowerCase() !== categoryToRemove.trim().toLowerCase()
+  );
+  if (updated.length === 0) {
+    throw new Error('You must keep at least one category.');
+  }
+  return await saveFestivalCategories(updated);
+}
+
+export async function renameFestivalCategory(oldName, newName) {
+  const trimmedNew = (newName || '').trim();
+  const trimmedOld = (oldName || '').trim();
+  if (!trimmedNew) throw new Error('New category name cannot be empty.');
+  const current = await getFestivalCategories();
+  if (
+    current.some(
+      (c) =>
+        c.toLowerCase() === trimmedNew.toLowerCase() &&
+        c.toLowerCase() !== trimmedOld.toLowerCase()
+    )
+  ) {
+    throw new Error(`Category "${trimmedNew}" already exists.`);
+  }
+  const updated = current.map((c) =>
+    c.toLowerCase() === trimmedOld.toLowerCase() ? trimmedNew : c
+  );
+  await saveFestivalCategories(updated);
+
+  // Synchronize cakes currently assigned to old category
+  try {
+    const q = query(collection(db, CAKES_COLLECTION), where('category', '==', trimmedOld));
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      const batch = writeBatch(db);
+      snap.docs.forEach((d) => {
+        batch.update(d.ref, { category: trimmedNew, updatedAt: serverTimestamp() });
+      });
+      await batch.commit();
+    }
+  } catch (err) {
+    console.warn('Note: Could not cascade category rename to cakes:', err);
+  }
+
+  return updated;
 }

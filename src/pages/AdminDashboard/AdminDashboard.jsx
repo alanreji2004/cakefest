@@ -7,17 +7,18 @@ import {
   PackageCheck,
   Clock,
   Ban,
-  ArrowUpRight,
   PlusCircle,
-  FileDown
+  FileDown,
+  ClipboardList,
+  ShieldAlert
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
+import FestivalCategoryManager from './FestivalCategoryManager';
 import { subscribeToOrders } from '../../services/orderService';
 import { subscribeToCakes } from '../../services/cakeService';
 import { formatCurrency } from '../../utils/currency';
-import { formatTokenNumber } from '../../utils/tokenFormatter';
-import { formatDateTime, exportOrdersToCSV } from '../../utils/exportUtils';
+import { exportOrdersToCSV } from '../../utils/exportUtils';
 import styles from './AdminDashboard.module.css';
 
 export default function AdminDashboard() {
@@ -67,10 +68,6 @@ export default function AdminDashboard() {
       totalRevenue,
     };
   }, [orders, cakes]);
-
-  const recentOrders = useMemo(() => {
-    return orders.slice(0, 6);
-  }, [orders]);
 
   const handleExportCSV = () => {
     exportOrdersToCSV(orders, `st_marys_cakefest_orders_${new Date().toISOString().slice(0, 10)}.csv`);
@@ -150,6 +147,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+              {/* Cakes Ordered */}
               <div className={styles.statCard}>
                 <div className={styles.statHeader}>
                   <span className={styles.statLabel}>Cakes Ordered</span>
@@ -163,6 +161,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+              {/* Active Cake Varieties */}
               <div className={styles.statCard}>
                 <div className={styles.statHeader}>
                   <span className={styles.statLabel}>Active Cake Varieties</span>
@@ -200,99 +199,46 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className={styles.sectionCard}>
-              <div className={styles.sectionHeader}>
-                <div className={styles.sectionHeaderLeft}>
-                  <h2 className={styles.sectionTitle}>Recent Orders</h2>
-                  <span className={styles.liveIndicator}>
-                    <span className={styles.pulsingDot}></span> Live Firestore
-                  </span>
+            {/* Festival Category Management Provision */}
+            <FestivalCategoryManager cakes={cakes} />
+
+            {/* Administrative Management Navigation Hub */}
+            <div className={styles.navCardsGrid}>
+              <Link to="/admin/orders" className={styles.navActionCard}>
+                <div className={styles.navCardIcon}>
+                  <ClipboardList size={22} />
                 </div>
-
-                <Link to="/admin/orders" className={styles.viewAllLink}>
-                  <span>View All Orders ({orders.length})</span>
-                  <ArrowUpRight size={16} />
-                </Link>
-              </div>
-
-              {recentOrders.length === 0 ? (
-                <div className={styles.emptyTable}>
-                  <ShoppingBag size={38} className={styles.emptyTableIcon} />
-                  <p className={styles.emptyTableTitle}>No orders placed yet</p>
-                  <p className={styles.emptyTableSub}>
-                    When customers place orders from the storefront, their consecutive tokens and details will appear here automatically in real time.
+                <div>
+                  <h3 className={styles.navCardTitle}>Customer Orders Hub</h3>
+                  <p className={styles.navCardDesc}>
+                    Live tracking of customer tokens, pickup statuses, mobile contacts, and fulfillment.
                   </p>
                 </div>
-              ) : (
-                <div className={styles.tableResponsive}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>Token #</th>
-                        <th>Customer</th>
-                        <th>Mobile</th>
-                        <th>Cakes Summary</th>
-                        <th>Items</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Ordered At</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recentOrders.map((order) => {
-                        const itemsSummary = (order.items || [])
-                          .map((i) => `${i.cakeNameSnapshot || i.name} (${i.quantity})`)
-                          .join(', ');
+              </Link>
 
-                        return (
-                          <tr key={order.id}>
-                            <td>
-                              <span className={styles.tokenTag}>
-                                {formatTokenNumber(order.tokenNumber)}
-                              </span>
-                            </td>
-                            <td>
-                              <strong className={styles.customerName}>{order.customerName}</strong>
-                            </td>
-                            <td className={styles.mobileCol}>{order.mobileNumber}</td>
-                            <td className={styles.summaryCol} title={itemsSummary}>
-                              {itemsSummary}
-                            </td>
-                            <td>{order.totalItems}</td>
-                            <td className={styles.amountCol}>
-                              {formatCurrency(order.totalAmount)}
-                            </td>
-                            <td>
-                              <span className={`badge ${
-                                order.status === 'completed'
-                                  ? 'badge-success'
-                                  : order.status === 'cancelled'
-                                  ? 'badge-danger'
-                                  : 'badge-warning'
-                              }`}>
-                                {order.status || 'active'}
-                              </span>
-                            </td>
-                            <td className={styles.dateCol}>
-                              {formatDateTime(order.createdAt)}
-                            </td>
-                            <td>
-                              <Link
-                                to="/admin/orders"
-                                className={styles.manageOrderBtn}
-                                title="Manage Order"
-                              >
-                                Manage
-                              </Link>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+              <Link to="/admin/cakes" className={styles.navActionCard}>
+                <div className={styles.navCardIcon}>
+                  <Cake size={22} />
                 </div>
-              )}
+                <div>
+                  <h3 className={styles.navCardTitle}>Cake Catalogue & Stock</h3>
+                  <p className={styles.navCardDesc}>
+                    Add cake varieties, manage pricing, image links, stock limits, and storefront status.
+                  </p>
+                </div>
+              </Link>
+
+              <Link to="/admin/danger" className={`${styles.navActionCard} ${styles.dangerCard}`}>
+                <div className={`${styles.navCardIcon} ${styles.dangerCardIcon}`}>
+                  <ShieldAlert size={22} />
+                </div>
+                <div>
+                  <h3 className={styles.navCardTitle}>Administrative Danger Zone</h3>
+                  <p className={styles.navCardDesc}>
+                    Reset token counter to #001, purge orders with automated #001 counter reset, and audit logs.
+                  </p>
+                </div>
+              </Link>
             </div>
           </>
         )}

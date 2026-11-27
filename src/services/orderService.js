@@ -331,24 +331,27 @@ export async function getCurrentTokenCounter() {
 export async function deleteAllOrders() {
   const snapshot = await getDocs(collection(db, ORDERS_COLLECTION));
 
-  if (snapshot.empty) return 0;
-
-  const docs = snapshot.docs;
   let deletedCount = 0;
+  if (!snapshot.empty) {
+    const docs = snapshot.docs;
 
-  for (let i = 0; i < docs.length; i += 400) {
-    const chunk = docs.slice(i, i + 400);
-    const batch = writeBatch(db);
-    chunk.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
-    deletedCount += chunk.length;
+    for (let i = 0; i < docs.length; i += 400) {
+      const chunk = docs.slice(i, i + 400);
+      const batch = writeBatch(db);
+      chunk.forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+      deletedCount += chunk.length;
+    }
   }
+
+  // Automatically reset consecutive token counter to start from 1 (#001) for future orders
+  await resetTokenCounter(1);
 
   await logAdminAction({
     adminId: auth.currentUser?.email || 'admin',
     action: 'DELETE_ALL_ORDERS',
     targetId: 'orders_collection',
-    description: `Danger Zone: Deleted all ${deletedCount} orders from system.`,
+    description: `Danger Zone: Deleted all ${deletedCount} orders from system and reset token counter to 1 (#001).`,
   });
 
   return deletedCount;

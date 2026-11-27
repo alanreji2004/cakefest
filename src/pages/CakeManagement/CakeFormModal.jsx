@@ -2,16 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { AlertCircle, Link as LinkIcon } from 'lucide-react';
 import Modal from '../../components/Modal/Modal';
 import { validateCakeData } from '../../utils/validation';
+import { subscribeToCategories, DEFAULT_FESTIVAL_CATEGORIES } from '../../services/cakeService';
 import styles from './CakeManagement.module.css';
 
 export default function CakeFormModal({ isOpen, onClose, onSave, initialData = null }) {
   const isEditing = Boolean(initialData && (initialData.id || initialData.cakeId));
 
+  const [categories, setCategories] = useState(DEFAULT_FESTIVAL_CATEGORIES);
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
   const [weightUnit, setWeightUnit] = useState('g');
   const [price, setPrice] = useState('');
-  const [category, setCategory] = useState('Plum Cake');
+  const [category, setCategory] = useState(DEFAULT_FESTIVAL_CATEGORIES[0] || 'Plum Cake');
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [availableCount, setAvailableCount] = useState('');
@@ -21,12 +23,21 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    const unsub = subscribeToCategories((cats) => {
+      if (cats && cats.length > 0) {
+        setCategories(cats);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
     if (initialData) {
       setName(initialData.name || '');
       setWeight(initialData.weight !== undefined ? String(initialData.weight) : '');
       setWeightUnit(initialData.weightUnit || 'g');
       setPrice(initialData.price !== undefined ? String(initialData.price) : '');
-      setCategory(initialData.category || 'Plum Cake');
+      setCategory(initialData.category || categories[0] || 'Plum Cake');
       setDescription(initialData.description || '');
       setIsActive(initialData.isActive !== false);
       setAvailableCount(
@@ -40,14 +51,14 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
       setWeight('500');
       setWeightUnit('g');
       setPrice('350');
-      setCategory('Plum Cake');
+      setCategory(categories[0] || 'Plum Cake');
       setDescription('');
       setIsActive(true);
       setAvailableCount('');
       setImageUrl('');
     }
     setErrors({});
-  }, [initialData, isOpen]);
+  }, [initialData, isOpen, categories]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -186,10 +197,15 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
               className={styles.select}
               disabled={isSubmitting}
             >
-              <option value="Plum Cake">Plum Cake</option>
-              <option value="Fruit Cake">Fruit Cake</option>
-              <option value="Cream Cake">Cream Cake</option>
-              <option value="Special">Special / Eggless</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+              {/* Fallback option if cake has a custom or legacy category not in active list */}
+              {category && !categories.includes(category) && (
+                <option value={category}>{category}</option>
+              )}
             </select>
           </div>
 

@@ -80,9 +80,9 @@ export default function WipeOrdersModal({
         <div className={styles.criticalAlertBox}>
           <AlertOctagon size={28} className={styles.criticalIcon} />
           <div className={styles.criticalText}>
-            <strong>IRREVERSIBLE DESTRUCTION</strong>
+            <strong>IRREVERSIBLE DESTRUCTION & TOKEN RESET</strong>
             <p>
-              This will permanently delete all {allOrders.length} customer order records from Cloud Firestore.
+              This will permanently delete all {allOrders.length} customer order records from Cloud Firestore and <strong>automatically reset the festival token counter to start from #001</strong> for all subsequent orders.
               Cake catalogue and administrator settings will <strong>NOT</strong> be affected.
             </p>
           </div>
