@@ -86,6 +86,14 @@ export async function addCake(cakeData, imageFile = null) {
     imageUrl = await uploadCakeImage(imageFile);
   }
 
+  const availableCount = (cakeData.availableCount !== undefined && cakeData.availableCount !== null && cakeData.availableCount !== '')
+    ? Math.max(0, Number(cakeData.availableCount))
+    : null;
+
+  const isActive = availableCount !== null && availableCount === 0
+    ? false
+    : (cakeData.isActive !== undefined ? Boolean(cakeData.isActive) : true);
+
   const newCake = {
     name: cakeData.name.trim(),
     weight: Number(cakeData.weight),
@@ -94,7 +102,8 @@ export async function addCake(cakeData, imageFile = null) {
     imageUrl: imageUrl || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80',
     description: (cakeData.description || '').trim(),
     category: cakeData.category || 'Special',
-    isActive: cakeData.isActive !== undefined ? Boolean(cakeData.isActive) : true,
+    availableCount,
+    isActive,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -105,7 +114,7 @@ export async function addCake(cakeData, imageFile = null) {
     adminId: auth.currentUser?.email || 'admin',
     action: 'ADD_CAKE',
     targetId: docRef.id,
-    description: `Added cake: "${newCake.name}" (${newCake.weight}${newCake.weightUnit}) - ₹${newCake.price}`,
+    description: `Added cake: "${newCake.name}" (${newCake.weight}${newCake.weightUnit}) - ₹${newCake.price}${availableCount !== null ? ` [Stock: ${availableCount}]` : ' [Stock: Unlimited]'}`,
   });
 
   return docRef.id;
@@ -118,6 +127,10 @@ export async function updateCake(cakeId, cakeData, newImageFile = null) {
     imageUrl = await uploadCakeImage(newImageFile);
   }
 
+  const availableCount = (cakeData.availableCount !== undefined && cakeData.availableCount !== null && cakeData.availableCount !== '')
+    ? Math.max(0, Number(cakeData.availableCount))
+    : null;
+
   const docRef = doc(db, CAKES_COLLECTION, cakeId);
   const updatePayload = {
     name: cakeData.name.trim(),
@@ -126,7 +139,8 @@ export async function updateCake(cakeId, cakeData, newImageFile = null) {
     price: Number(cakeData.price),
     description: (cakeData.description || '').trim(),
     category: cakeData.category || 'Special',
-    isActive: Boolean(cakeData.isActive),
+    availableCount,
+    isActive: availableCount !== null && availableCount === 0 ? false : Boolean(cakeData.isActive),
     updatedAt: serverTimestamp(),
   };
 
@@ -140,7 +154,7 @@ export async function updateCake(cakeId, cakeData, newImageFile = null) {
     adminId: auth.currentUser?.email || 'admin',
     action: 'UPDATE_CAKE',
     targetId: cakeId,
-    description: `Updated cake: "${updatePayload.name}" - ₹${updatePayload.price}`,
+    description: `Updated cake: "${updatePayload.name}" - ₹${updatePayload.price}${availableCount !== null ? ` [Stock: ${availableCount}]` : ' [Stock: Unlimited]'}`,
   });
 
   return true;

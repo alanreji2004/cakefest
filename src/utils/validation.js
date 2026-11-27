@@ -68,6 +68,13 @@ export function validateCakeData(data) {
     errors.price = 'Price must be greater than ₹0';
   }
 
+  if (data.availableCount !== undefined && data.availableCount !== null && data.availableCount !== '') {
+    const count = Number(data.availableCount);
+    if (isNaN(count) || count < 0) {
+      errors.availableCount = 'Stock count must be 0 or a positive number';
+    }
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors,

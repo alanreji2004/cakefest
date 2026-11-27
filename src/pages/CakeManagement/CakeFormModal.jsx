@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Upload, X, AlertCircle } from 'lucide-react';
+import { AlertCircle, Link as LinkIcon } from 'lucide-react';
 import Modal from '../../components/Modal/Modal';
 import { validateCakeData } from '../../utils/validation';
 import styles from './CakeManagement.module.css';
@@ -14,9 +14,8 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
   const [category, setCategory] = useState('Plum Cake');
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
+  const [availableCount, setAvailableCount] = useState('');
   const [imageUrl, setImageUrl] = useState('');
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState('');
 
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,11 +29,13 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
       setCategory(initialData.category || 'Plum Cake');
       setDescription(initialData.description || '');
       setIsActive(initialData.isActive !== false);
+      setAvailableCount(
+        initialData.availableCount !== undefined && initialData.availableCount !== null
+          ? String(initialData.availableCount)
+          : ''
+      );
       setImageUrl(initialData.imageUrl || '');
-      setImagePreview(initialData.imageUrl || '');
-      setImageFile(null);
     } else {
-
       setName('');
       setWeight('500');
       setWeightUnit('g');
@@ -42,24 +43,16 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
       setCategory('Plum Cake');
       setDescription('');
       setIsActive(true);
+      setAvailableCount('');
       setImageUrl('');
-      setImagePreview('');
-      setImageFile(null);
     }
     setErrors({});
   }, [initialData, isOpen]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setImageFile(file);
-      const objectUrl = URL.createObjectURL(file);
-      setImagePreview(objectUrl);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const parsedCount = availableCount.trim() === '' ? null : Math.max(0, parseInt(availableCount, 10));
 
     const payload = {
       name,
@@ -68,8 +61,9 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
       price,
       category,
       description,
-      isActive,
-      imageUrl,
+      availableCount: parsedCount,
+      isActive: parsedCount !== null && parsedCount === 0 ? false : isActive,
+      imageUrl: imageUrl.trim(),
     };
 
     const validation = validateCakeData(payload);
@@ -82,7 +76,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
     setIsSubmitting(true);
 
     try {
-      await onSave(payload, imageFile);
+      await onSave(payload);
       onClose();
     } catch (err) {
       console.error('Error saving cake:', err);
@@ -97,7 +91,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
       isOpen={isOpen}
       onClose={onClose}
       title={isEditing ? `Edit Cake: ${initialData?.name}` : 'Add New Festival Cake'}
-      maxWidth="620px"
+      maxWidth="600px"
     >
       <form onSubmit={handleSubmit} className={styles.modalForm} noValidate>
         {errors.form && (
@@ -125,6 +119,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
           {errors.name && <span className={styles.fieldError}>{errors.name}</span>}
         </div>
 
+        {/* Weight, Unit & Price */}
         <div className={styles.formRow}>
           <div className={styles.formGroup}>
             <label htmlFor="cakeWeight" className={styles.label}>
@@ -135,7 +130,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
               type="number"
               step="any"
               min="1"
-              placeholder="e.g. 500 or 1"
+              placeholder="e.g. 500"
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
               className={`${styles.input} ${errors.weight ? styles.inputError : ''}`}
@@ -178,7 +173,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
           </div>
         </div>
 
-        {/* Category & Availability */}
+        {/* Category, Stock Limit & Status */}
         <div className={styles.formRow}>
           <div className={styles.formGroup}>
             <label htmlFor="cakeCategory" className={styles.label}>
@@ -199,6 +194,30 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
           </div>
 
           <div className={styles.formGroup}>
+            <label htmlFor="cakeStock" className={styles.label}>
+              Stock Limit (Units Available)
+            </label>
+            <input
+              id="cakeStock"
+              type="number"
+              min="0"
+              placeholder="Blank = Unlimited"
+              value={availableCount}
+              onChange={(e) => {
+                const val = e.target.value;
+                setAvailableCount(val);
+                // If admin restocks an inactive cake (> 0), automatically switch to Active
+                if (parseInt(val, 10) > 0 && !isActive) {
+                  setIsActive(true);
+                }
+              }}
+              className={`${styles.input} ${errors.availableCount ? styles.inputError : ''}`}
+              disabled={isSubmitting}
+            />
+            {errors.availableCount && <span className={styles.fieldError}>{errors.availableCount}</span>}
+          </div>
+
+          <div className={styles.formGroup}>
             <label htmlFor="cakeStatus" className={styles.label}>
               Catalogue Status
             </label>
@@ -210,62 +229,52 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
               disabled={isSubmitting}
             >
               <option value="true">Active (Visible in Storefront)</option>
-              <option value="false">Deactivated (Hidden from Storefront)</option>
+              <option value="false">Deactivated (Hidden / Out of Stock)</option>
             </select>
           </div>
         </div>
 
-        {/* Cake Image Upload */}
-        <div className={styles.formGroup}>
-          <label className={styles.label}>Cake Image (Upload to Storage)</label>
-          <div className={styles.imageUploadArea}>
-            {imagePreview ? (
-              <div className={styles.previewContainer}>
-                <img src={imagePreview} alt="Cake Preview" className={styles.previewImg} />
-                <button
-                  type="button"
-                  className={styles.clearImgBtn}
-                  onClick={() => {
-                    setImageFile(null);
-                    setImagePreview('');
-                    setImageUrl('');
-                  }}
-                  title="Remove image"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            ) : (
-              <label htmlFor="imageFileInput" className={styles.uploadPlaceholder}>
-                <Upload size={24} className={styles.uploadIcon} />
-                <span className={styles.uploadText}>Click to upload cake photo</span>
-                <span className={styles.uploadSubtext}>Supports JPG, PNG, WEBP</span>
-              </label>
-            )}
-            <input
-              id="imageFileInput"
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className={styles.fileInputHidden}
-              disabled={isSubmitting}
-            />
-          </div>
+        <div className={styles.formStockHint}>
+          <span>💡 Tip: Leave stock blank for unlimited cakes. If a number is specified, units decrement atomically with customer orders and automatically deactivate to "Out of Stock" when 0. Adding count here reactivates and re-opens the cake.</span>
+        </div>
 
-          <div className={styles.urlFallbackRow}>
-            <span className={styles.urlFallbackLabel}>Or paste public image URL:</span>
-            <input
-              type="url"
-              placeholder="https://images.unsplash.com/..."
-              value={imageUrl}
-              onChange={(e) => {
-                setImageUrl(e.target.value);
-                setImagePreview(e.target.value);
-              }}
-              className={styles.urlInput}
-              disabled={isSubmitting}
-            />
-          </div>
+        {/* Image Link Only */}
+        <div className={styles.formGroup}>
+          <label htmlFor="cakeImageUrl" className={styles.label}>
+            <div className={styles.labelWithIcon}>
+              <LinkIcon size={14} />
+              <span>Cake Image Link (URL only)</span>
+            </div>
+          </label>
+          <input
+            id="cakeImageUrl"
+            type="url"
+            placeholder="https://example.com/cake-image.jpg"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            className={styles.input}
+            disabled={isSubmitting}
+          />
+          <span className={styles.helperText}>
+            Direct image link only. Paste a valid HTTPS image URL from your hosting or image source.
+          </span>
+
+          {imageUrl && (
+            <div className={styles.imageLinkPreview}>
+              <img
+                src={imageUrl}
+                alt="Cake Preview"
+                className={styles.previewThumbnail}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                onLoad={(e) => {
+                  e.currentTarget.style.display = 'block';
+                }}
+              />
+              <span className={styles.previewTag}>Live Link Preview</span>
+            </div>
+          )}
         </div>
 
         {/* Description */}
@@ -276,7 +285,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
           <textarea
             id="cakeDescription"
             rows={2}
-            placeholder="e.g. Rich traditional Syrian Christian festive cake matured with dried fruits and spices..."
+            placeholder="e.g. Rich traditional festive cake with dried fruits and nuts..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className={styles.textarea}
@@ -300,7 +309,7 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
             className={styles.saveBtn}
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Saving to Firestore...' : isEditing ? 'Save Changes' : 'Add Cake to Catalogue'}
+            {isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Cake to Catalogue'}
           </button>
         </div>
       </form>

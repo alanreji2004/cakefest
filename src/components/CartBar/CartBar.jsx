@@ -1,13 +1,14 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/currency';
 import styles from './CartBar.module.css';
 
 export default function CartBar() {
-  const { totalItems, totalAmount, isCartEmpty, openCartDrawer } = useCart();
+  const { totalItems, totalAmount, isCartEmpty } = useCart();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isHiddenPage = location.pathname.startsWith('/admin') ||
                        location.pathname === '/checkout' ||
@@ -25,7 +26,7 @@ export default function CartBar() {
         <button
           type="button"
           className={styles.cartBar}
-          onClick={openCartDrawer}
+          onClick={() => navigate('/checkout')}
           aria-label={`View cart with ${totalItems} items, total ${formatCurrency(totalAmount)}`}
         >
           <div className={styles.summaryLeft}>

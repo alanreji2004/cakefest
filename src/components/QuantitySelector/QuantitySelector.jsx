@@ -7,8 +7,11 @@ export default function QuantitySelector({
   onAdd,
   onRemove,
   disabled = false,
+  maxQuantity,
   size = 'normal'
 }) {
+  const isMaxReached = typeof maxQuantity === 'number' && quantity >= maxQuantity;
+
   if (quantity === 0) {
     return (
       <button
@@ -51,10 +54,11 @@ export default function QuantitySelector({
         className={styles.counterBtn}
         onClick={(e) => {
           e.stopPropagation();
-          onAdd();
+          if (!isMaxReached) onAdd();
         }}
-        disabled={disabled}
+        disabled={disabled || isMaxReached}
         aria-label="Increase quantity"
+        title={isMaxReached ? `Limit reached: only ${maxQuantity} available` : 'Increase quantity'}
       >
         <Plus size={size === 'small' ? 12 : 14} strokeWidth={2.5} />
       </button>

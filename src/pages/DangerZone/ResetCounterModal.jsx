@@ -8,11 +8,11 @@ import styles from './DangerZone.module.css';
 export default function ResetCounterModal({
   isOpen,
   onClose,
-  currentCounterValue = 0,
+  currentCounterValue = 1,
   onResetCompleted
 }) {
   const { reauthenticate } = useAuth();
-  const [newCounterStart, setNewCounterStart] = useState(0);
+  const [newCounterStart, setNewCounterStart] = useState(1);
   const [acknowledged, setAcknowledged] = useState(false);
   const [adminPassword, setAdminPassword] = useState('');
   const [error, setError] = useState('');
@@ -38,9 +38,9 @@ export default function ResetCounterModal({
 
       await reauthenticate(adminPassword);
 
-      await resetTokenCounter(Number(newCounterStart) || 0);
+      await resetTokenCounter(Math.max(1, Number(newCounterStart) || 1));
 
-      if (onResetCompleted) onResetCompleted(Number(newCounterStart) || 0);
+      if (onResetCompleted) onResetCompleted(Math.max(1, Number(newCounterStart) || 1));
       onClose();
     } catch (err) {
       console.error('Reset token counter error:', err);
@@ -92,14 +92,14 @@ export default function ResetCounterModal({
           </label>
           <input
             type="number"
-            min="0"
+            min="1"
             value={newCounterStart}
-            onChange={(e) => setNewCounterStart(Math.max(0, parseInt(e.target.value, 10) || 0))}
+            onChange={(e) => setNewCounterStart(Math.max(1, parseInt(e.target.value, 10) || 1))}
             className={styles.input}
             disabled={isSubmitting}
           />
           <span className={styles.hint}>
-            Default is 0. Next order placed by a customer will receive Token #{String(newCounterStart).padStart(3, '0')}.
+            Default is 1. Next order placed by a customer will receive Token #{String(newCounterStart).padStart(3, '0')}.
           </span>
         </div>
 

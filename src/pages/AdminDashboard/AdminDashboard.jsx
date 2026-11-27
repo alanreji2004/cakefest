@@ -9,8 +9,7 @@ import {
   Ban,
   ArrowUpRight,
   PlusCircle,
-  FileDown,
-  AlertTriangle
+  FileDown
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
@@ -294,45 +293,6 @@ export default function AdminDashboard() {
                   </table>
                 </div>
               )}
-            </div>
-
-            {/* Quick Navigation Cards */}
-            <div className={styles.navCardsGrid}>
-              <Link to="/admin/cakes" className={styles.navActionCard}>
-                <div className={styles.navCardIcon}>
-                  <Cake size={24} />
-                </div>
-                <div>
-                  <h3 className={styles.navCardTitle}>Cake Catalogue Management</h3>
-                  <p className={styles.navCardDesc}>
-                    Add new cake varieties, edit weights and pricing, update photos, and toggle stock availability.
-                  </p>
-                </div>
-              </Link>
-
-              <Link to="/admin/orders" className={styles.navActionCard}>
-                <div className={styles.navCardIcon}>
-                  <ShoppingBag size={24} />
-                </div>
-                <div>
-                  <h3 className={styles.navCardTitle}>Full Order Management</h3>
-                  <p className={styles.navCardDesc}>
-                    Search by token, customer, or phone number. Edit order items, recalculate totals, and mark pickups.
-                  </p>
-                </div>
-              </Link>
-
-              <Link to="/admin/danger-zone" className={`${styles.navActionCard} ${styles.dangerCard}`}>
-                <div className={`${styles.navCardIcon} ${styles.dangerCardIcon}`}>
-                  <AlertTriangle size={24} />
-                </div>
-                <div>
-                  <h3 className={styles.navCardTitle}>Danger Zone & Event Reset</h3>
-                  <p className={styles.navCardDesc}>
-                    Reset consecutive token counter, clear event data, export audit logs, and manage event lifecycles.
-                  </p>
-                </div>
-              </Link>
             </div>
           </>
         )}

@@ -40,17 +40,34 @@ export function CartProvider({ children }) {
       const id = cake.id || cake.cakeId;
       const index = prev.findIndex((i) => i.id === id || i.cakeId === id);
 
+      const hasStockLimit =
+        cake.availableCount !== undefined &&
+        cake.availableCount !== null &&
+        typeof cake.availableCount === 'number';
+
       if (index > -1) {
+        const existing = prev[index];
+        const stockLimit = hasStockLimit
+          ? cake.availableCount
+          : (existing.availableCount !== undefined && existing.availableCount !== null ? existing.availableCount : null);
+
+        if (stockLimit !== null && existing.quantity >= stockLimit) {
+          return prev; // Reached max available stock
+        }
+
         const updated = [...prev];
-        const existing = updated[index];
         const newQty = existing.quantity + 1;
         updated[index] = {
           ...existing,
+          availableCount: stockLimit,
           quantity: newQty,
           subtotal: (Number(existing.price) || 0) * newQty,
         };
         return updated;
       } else {
+        if (hasStockLimit && cake.availableCount <= 0) {
+          return prev; // Out of stock
+        }
         const price = Number(cake.price) || 0;
         return [
           ...prev,
@@ -63,6 +80,7 @@ export function CartProvider({ children }) {
             price: price,
             imageUrl: cake.imageUrl,
             category: cake.category,
+            availableCount: hasStockLimit ? cake.availableCount : null,
             quantity: 1,
             subtotal: price,
           },

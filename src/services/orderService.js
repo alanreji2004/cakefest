@@ -20,6 +20,7 @@ import { calculateItemSubtotal, calculateGrandTotal, calculateTotalItems } from 
 
 const ORDERS_COLLECTION = 'orders';
 const SETTINGS_COLLECTION = 'settings';
+const CAKES_COLLECTION = 'cakes';
 const TOKEN_COUNTER_DOC = 'tokenCounter';
 
 export async function placeOrderWithAtomicToken({ customerName, mobileNumber, items, notes = '' }) {
@@ -48,22 +49,57 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
   const counterRef = doc(db, SETTINGS_COLLECTION, TOKEN_COUNTER_DOC);
   const newOrderRef = doc(collection(db, ORDERS_COLLECTION));
 
-  let assignedTokenNumber = 0;
+  let assignedTokenNumber = 1;
   let orderData = null;
 
   await runTransaction(db, async (transaction) => {
+    // 1. Transaction Reads
     const counterSnap = await transaction.get(counterRef);
 
-    let nextToken = 0;
+    let nextToken = 1;
     if (counterSnap.exists()) {
       const data = counterSnap.data();
       if (typeof data.currentCount === 'number') {
-        nextToken = data.currentCount;
+        nextToken = data.currentCount <= 0 ? 1 : data.currentCount;
       }
     }
 
     assignedTokenNumber = nextToken;
 
+    // Check and decrement stock for limited cakes
+    const cakeUpdates = [];
+    for (const item of itemSnapshots) {
+      const cakeId = item.cakeId;
+      if (cakeId) {
+        const cakeRef = doc(db, CAKES_COLLECTION, cakeId);
+        const cakeSnap = await transaction.get(cakeRef);
+        if (cakeSnap.exists()) {
+          const cakeData = cakeSnap.data();
+          if (
+            cakeData.availableCount !== null &&
+            cakeData.availableCount !== undefined &&
+            typeof cakeData.availableCount === 'number'
+          ) {
+            if (cakeData.availableCount < item.quantity) {
+              throw new Error(
+                `Only ${cakeData.availableCount} unit(s) remaining for "${cakeData.name}". Please adjust your cart.`
+              );
+            }
+            const remaining = cakeData.availableCount - item.quantity;
+            const updatePayload = {
+              availableCount: Math.max(0, remaining),
+              updatedAt: serverTimestamp(),
+            };
+            if (remaining <= 0) {
+              updatePayload.isActive = false; // automatically deactivated when out of stock
+            }
+            cakeUpdates.push({ ref: cakeRef, updatePayload });
+          }
+        }
+      }
+    }
+
+    // 2. Transaction Writes
     orderData = {
       orderId: newOrderRef.id,
       tokenNumber: assignedTokenNumber,
@@ -86,6 +122,10 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
       lastOrderId: newOrderRef.id,
       updatedAt: serverTimestamp(),
     }, { merge: true });
+
+    for (const cu of cakeUpdates) {
+      transaction.update(cu.ref, cu.updatePayload);
+    }
   });
 
   return {
@@ -250,10 +290,11 @@ export async function deleteOrder(orderId, softDelete = true) {
   return true;
 }
 
-export async function resetTokenCounter(newCount = 0) {
+export async function resetTokenCounter(newCount = 1) {
+  const finalCount = Math.max(1, Number(newCount) || 1);
   const counterRef = doc(db, SETTINGS_COLLECTION, TOKEN_COUNTER_DOC);
   await setDoc(counterRef, {
-    currentCount: Number(newCount),
+    currentCount: finalCount,
     lastResetAt: serverTimestamp(),
     resetBy: auth.currentUser?.email || 'admin',
   }, { merge: true });
@@ -262,7 +303,7 @@ export async function resetTokenCounter(newCount = 0) {
     adminId: auth.currentUser?.email || 'admin',
     action: 'RESET_TOKEN_COUNTER',
     targetId: 'tokenCounter',
-    description: `Reset token counter to start from ${newCount}`,
+    description: `Reset token counter to start from ${finalCount}`,
   });
 
   return true;
@@ -272,9 +313,19 @@ export async function getCurrentTokenCounter() {
   const counterRef = doc(db, SETTINGS_COLLECTION, TOKEN_COUNTER_DOC);
   const snap = await getDoc(counterRef);
   if (snap.exists()) {
-    return snap.data().currentCount ?? 0;
+    const count = snap.data().currentCount;
+    if (typeof count === 'number' && count > 0) {
+      return count;
+    }
+    // Auto-correct to 1 in Firestore if counter exists but is 0
+    try {
+      await setDoc(counterRef, { currentCount: 1, updatedAt: serverTimestamp() }, { merge: true });
+    } catch {
+      // Ignore if read-only
+    }
+    return 1;
   }
-  return 0;
+  return 1;
 }
 
 export async function deleteAllOrders() {

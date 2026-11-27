@@ -6,7 +6,6 @@ import {
   Trash2,
   ToggleLeft,
   ToggleRight,
-  Sparkles,
   Cake as CakeIcon,
   AlertCircle,
   Eye,
@@ -21,8 +20,7 @@ import {
   addCake,
   updateCake,
   toggleCakeStatus,
-  deleteCake,
-  seedSampleCakes
+  deleteCake
 } from '../../services/cakeService';
 import { formatCurrency } from '../../utils/currency';
 import { useToast } from '../../context/ToastContext';
@@ -38,8 +36,6 @@ export default function CakeManagement() {
 
   const [cakeToDelete, setCakeToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const [isSeeding, setIsSeeding] = useState(false);
 
   const toast = useToast();
 
@@ -71,13 +67,13 @@ export default function CakeManagement() {
     setIsFormModalOpen(true);
   };
 
-  const handleSaveCake = async (cakeData, imageFile) => {
+  const handleSaveCake = async (cakeData) => {
     if (selectedCakeForEdit) {
       const cakeId = selectedCakeForEdit.id || selectedCakeForEdit.cakeId;
-      await updateCake(cakeId, cakeData, imageFile);
+      await updateCake(cakeId, cakeData);
       toast.success(`Cake "${cakeData.name}" updated successfully.`);
     } else {
-      await addCake(cakeData, imageFile);
+      await addCake(cakeData);
       toast.success(`Cake "${cakeData.name}" added to catalogue.`);
     }
   };
@@ -107,18 +103,6 @@ export default function CakeManagement() {
     }
   };
 
-  const handleSeedCakes = async () => {
-    setIsSeeding(true);
-    try {
-      const count = await seedSampleCakes();
-      toast.success(`Successfully populated ${count} festive cakes!`);
-    } catch (err) {
-      toast.error('Failed to seed cakes: ' + err.message);
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
   return (
     <div className={styles.adminPage}>
       <AdminHeader />
@@ -134,19 +118,6 @@ export default function CakeManagement() {
           </div>
 
           <div className={styles.topActions}>
-            {cakes.length === 0 && !loading && (
-              <button
-                type="button"
-                className={styles.seedBtn}
-                onClick={handleSeedCakes}
-                disabled={isSeeding}
-                title="Populate catalogue with sample Christmas & New Year cakes"
-              >
-                <Sparkles size={16} />
-                <span>{isSeeding ? 'Seeding...' : 'Load Sample Cakes'}</span>
-              </button>
-            )}
-
             <button
               type="button"
               className={styles.addBtn}
@@ -193,19 +164,8 @@ export default function CakeManagement() {
               <p className={styles.emptyDesc}>
                 {searchQuery
                   ? 'No cakes match your search query.'
-                  : 'Your festival cake catalogue is empty. Click "Add New Cake" or "Load Sample Cakes" to get started.'}
+                  : 'Your festival cake catalogue is empty. Click "Add New Cake" to get started.'}
               </p>
-              {cakes.length === 0 && (
-                <button
-                  type="button"
-                  className={styles.seedBtn}
-                  onClick={handleSeedCakes}
-                  disabled={isSeeding}
-                >
-                  <Sparkles size={16} />
-                  <span>{isSeeding ? 'Seeding...' : 'Populate Sample Festive Cakes'}</span>
-                </button>
-              )}
             </div>
           ) : (
             <div className={styles.tableResponsive}>
@@ -216,6 +176,7 @@ export default function CakeManagement() {
                     <th>Category</th>
                     <th>Weight</th>
                     <th>Price</th>
+                    <th>Available Stock</th>
                     <th>Catalogue Status</th>
                     <th style={{ textAlign: 'right' }}>Actions</th>
                   </tr>
@@ -223,7 +184,9 @@ export default function CakeManagement() {
                 <tbody>
                   {filteredCakes.map((cake) => {
                     const cakeId = cake.id || cake.cakeId;
-                    const isActive = cake.isActive !== false;
+                    const hasLimit = cake.availableCount !== null && cake.availableCount !== undefined && typeof cake.availableCount === 'number';
+                    const isSoldOut = hasLimit && cake.availableCount <= 0;
+                    const isActive = cake.isActive !== false && !isSoldOut;
 
                     return (
                       <tr key={cakeId} className={!isActive ? styles.rowDeactivated : ''}>
@@ -266,6 +229,19 @@ export default function CakeManagement() {
                           </strong>
                         </td>
 
+                        {/* Available Stock */}
+                        <td>
+                          {!hasLimit ? (
+                            <span className={styles.unlimitedStockBadge}>Unlimited</span>
+                          ) : cake.availableCount > 0 ? (
+                            <span className={cake.availableCount <= 5 ? styles.lowStockCountBadge : styles.stockCountBadge}>
+                              {cake.availableCount} {cake.availableCount === 1 ? 'unit' : 'units'} left
+                            </span>
+                          ) : (
+                            <span className={styles.soldOutCountBadge}>Sold Out (0 units)</span>
+                          )}
+                        </td>
+
                         {/* Status badge */}
                         <td>
                           <span className={`badge ${isActive ? 'badge-success' : 'badge-danger'}`}>
@@ -275,7 +251,7 @@ export default function CakeManagement() {
                               </>
                             ) : (
                               <>
-                                <EyeOff size={12} /> Deactivated
+                                <EyeOff size={12} /> {isSoldOut ? 'Out of Stock' : 'Deactivated'}
                               </>
                             )}
                           </span>

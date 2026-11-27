@@ -150,6 +150,7 @@ export default function OrderConfirmation() {
                         quantity={item.quantity}
                         onAdd={() => addItem(item)}
                         onRemove={() => removeItem(itemId)}
+                        maxQuantity={item.availableCount ?? undefined}
                         size="small"
                       />
                       <button

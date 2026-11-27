@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/currency';
@@ -7,8 +7,9 @@ import youthLogo from '../../assets/youthlogo.webp';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
-  const { totalItems, totalAmount, openCartDrawer } = useCart();
+  const { totalItems, totalAmount } = useCart();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isCartPage = location.pathname === '/checkout' || location.pathname === '/cart';
 
@@ -33,7 +34,7 @@ export default function Navbar() {
           {!isCartPage && totalItems > 0 && (
             <button
               type="button"
-              onClick={openCartDrawer}
+              onClick={() => navigate('/checkout')}
               className={styles.cartButton}
               aria-label={`View Shopping Cart, ${totalItems} items, ${formatCurrency(totalAmount)}`}
             >

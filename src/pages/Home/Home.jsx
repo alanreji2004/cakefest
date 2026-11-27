@@ -2,9 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Calendar, MapPin, Cake, X } from 'lucide-react';
 import CakeCard from '../../components/CakeCard/CakeCard';
 import CartBar from '../../components/CartBar/CartBar';
-import CartDrawer from '../../components/CartDrawer/CartDrawer';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
-import FirebaseNotice from '../../components/FirebaseNotice/FirebaseNotice';
 import { subscribeToCakes } from '../../services/cakeService';
 import { useCart } from '../../context/CartContext';
 import styles from './Home.module.css';
@@ -72,9 +70,6 @@ export default function Home() {
 
       {/* Main Content Area: Search & Cake Catalogue */}
       <main className={`container ${styles.mainContainer}`}>
-        {/* Firebase Demo / Empty notice if needed */}
-        <FirebaseNotice cakesCount={cakes.length} />
-
         {/* Clean, Filter-Free Responsive Search Bar */}
         <div className={styles.searchSection}>
           <div className={styles.searchWrapper}>
@@ -175,9 +170,6 @@ export default function Home() {
 
       {/* Floating Bottom Cart Bar (Appears when cart has >= 1 items) */}
       <CartBar />
-
-      {/* Dedicated High-Capacity Cart Drawer Popup */}
-      <CartDrawer />
     </div>
   );
 }

@@ -27,7 +27,7 @@ import styles from './DangerZone.module.css';
 export default function DangerZone() {
   const [orders, setOrders] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [tokenCounterValue, setTokenCounterValue] = useState(0);
+  const [tokenCounterValue, setTokenCounterValue] = useState(1);
   const [loading, setLoading] = useState(true);
 
   const [isResetCounterOpen, setIsResetCounterOpen] = useState(false);
@@ -128,7 +128,7 @@ export default function DangerZone() {
 
                 <div className={styles.cardBody}>
                   <p className={styles.desc}>
-                    Resets the atomic Firestore counter document (<code className={styles.codeSnippet}>settings/tokenCounter</code>) to 0 or a specified integer.
+                    Resets the atomic Firestore counter document (<code className={styles.codeSnippet}>settings/tokenCounter</code>) to 1 or a specified integer.
                     Use this only during event initialization or new fest seasons.
                   </p>
                   <div className={styles.cautionAlert}>

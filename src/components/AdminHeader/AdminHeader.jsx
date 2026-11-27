@@ -7,12 +7,12 @@ import {
   AlertTriangle,
   LogOut,
   ExternalLink,
-  ShieldAlert,
   Menu,
   X
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import youthLogo from '../../assets/youthlogo.webp';
 import styles from './AdminHeader.module.css';
 
 export default function AdminHeader() {
@@ -39,7 +39,7 @@ export default function AdminHeader() {
         <div className={styles.leftSection}>
           <Link to="/admin" className={styles.brand}>
             <div className={styles.logoBadge}>
-              <ShieldAlert size={20} />
+              <img src={youthLogo} alt="Youth Association Logo" className={styles.logoImg} />
             </div>
             <div className={styles.brandText}>
               <span className={styles.portalTag}>St. Mary's Youth Association Kundara</span>
@@ -53,7 +53,7 @@ export default function AdminHeader() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation"
           >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
 

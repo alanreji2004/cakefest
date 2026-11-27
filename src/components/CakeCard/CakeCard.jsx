@@ -5,7 +5,15 @@ import styles from './CakeCard.module.css';
 
 export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
   const [imgError, setImgError] = useState(false);
-  const isAvailable = cake.isActive !== false;
+
+  const hasStockLimit =
+    cake.availableCount !== undefined &&
+    cake.availableCount !== null &&
+    typeof cake.availableCount === 'number';
+
+  const remainingCount = hasStockLimit ? cake.availableCount : null;
+  const isAvailable = cake.isActive !== false && (!hasStockLimit || remainingCount > 0);
+  const isLowStock = hasStockLimit && remainingCount > 0 && remainingCount <= 5;
 
   const fallbackImage = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=80';
 
@@ -21,7 +29,7 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
         />
         {!isAvailable && (
           <div className={styles.outOfStockOverlay}>
-            <span>Sold Out</span>
+            <span>Out of Stock</span>
           </div>
         )}
         {cake.category && (
@@ -36,9 +44,18 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
           </div>
 
           <div className={styles.metaRow}>
-            <span className={styles.weightBadge}>
-              {cake.weight} {cake.weightUnit || 'g'}
-            </span>
+            <div className={styles.badgeGroup}>
+              <span className={styles.weightBadge}>
+                {cake.weight} {cake.weightUnit || 'g'}
+              </span>
+
+              {hasStockLimit && remainingCount > 0 && (
+                <span className={isLowStock ? styles.lowStockBadge : styles.stockBadge}>
+                  {isLowStock ? `Only ${remainingCount} left!` : `${remainingCount} units remaining`}
+                </span>
+              )}
+            </div>
+
             {cake.description && (
               <p className={styles.description}>{cake.description}</p>
             )}
@@ -57,10 +74,11 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
                 quantity={quantity}
                 onAdd={onAdd}
                 onRemove={onRemove}
+                maxQuantity={hasStockLimit ? remainingCount : undefined}
                 size="normal"
               />
             ) : (
-              <span className={styles.soldOutText}>Sold Out</span>
+              <span className={styles.soldOutText}>Out of Stock</span>
             )}
           </div>
         </div>
