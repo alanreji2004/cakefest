@@ -10,7 +10,11 @@ import {
   PlusCircle,
   FileDown,
   ClipboardList,
-  ShieldAlert
+  ShieldAlert,
+  Store,
+  Smartphone,
+  Banknote,
+  ExternalLink
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
@@ -69,6 +73,37 @@ export default function AdminDashboard() {
     };
   }, [orders, cakes]);
 
+  const counterStats = useMemo(() => {
+    return [1, 2, 3, 4].map((num) => {
+      const counterOrders = orders.filter((o) => {
+        const isCompleted = (o.status || '').toLowerCase() === 'completed';
+        const orderCounter = Number(o.counterNumber);
+        return isCompleted && orderCounter === num;
+      });
+
+      const totalCollected = counterOrders.reduce(
+        (sum, o) => sum + (Number(o.totalAmount) || 0),
+        0
+      );
+
+      const gpayTotal = counterOrders
+        .filter((o) => (o.paymentMode || '').toLowerCase() === 'gpay')
+        .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+
+      const cashTotal = counterOrders
+        .filter((o) => (o.paymentMode || '').toLowerCase() === 'cash')
+        .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+
+      return {
+        counterNumber: num,
+        totalCollected,
+        gpayTotal,
+        cashTotal,
+        ordersCount: counterOrders.length,
+      };
+    });
+  }, [orders]);
+
   const handleExportCSV = () => {
     exportOrdersToCSV(orders, `st_marys_cakefest_orders_${new Date().toISOString().slice(0, 10)}.csv`);
   };
@@ -90,6 +125,17 @@ export default function AdminDashboard() {
           </div>
 
           <div className={styles.topActions}>
+            <Link
+              to="/counter"
+              className={styles.exportBtn}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open Counter Fulfillment Station"
+            >
+              <Store size={16} />
+              <span>Counter Portal</span>
+            </Link>
+
             <button
               type="button"
               className={styles.exportBtn}
@@ -199,6 +245,66 @@ export default function AdminDashboard() {
               </div>
             </div>
 
+            {/* Delivery Counter Collections (4 Cards per Counter) */}
+            <div className={styles.counterSection}>
+              <div className={styles.counterSectionHeader}>
+                <div className={styles.counterSectionTitleGroup}>
+                  <div className={styles.counterSectionIcon}>
+                    <Store size={18} />
+                  </div>
+                  <div>
+                    <h2 className={styles.counterSectionTitle}>Delivery Counter Collections</h2>
+                    <p className={styles.counterSectionSub}>
+                      Live breakdown of collections, GPay, and cash across all 4 fulfillment stations.
+                    </p>
+                  </div>
+                </div>
+                <Link to="/counter" className={styles.openCounterLink} target="_blank" rel="noopener noreferrer">
+                  <span>Open Delivery Counter</span>
+                  <ExternalLink size={14} />
+                </Link>
+              </div>
+
+              <div className={styles.statsGrid}>
+                {counterStats.map((c) => (
+                  <div key={c.counterNumber} className={styles.counterStatCard}>
+                    <div className={styles.statHeader}>
+                      <span className={styles.counterCardBadge}>Counter {c.counterNumber}</span>
+                      <div className={styles.counterIconBadge}>
+                        <Store size={16} />
+                      </div>
+                    </div>
+
+                    <div className={styles.counterBigAmount}>
+                      {formatCurrency(c.totalCollected, true)}
+                    </div>
+
+                    <div className={styles.counterPaymentBreakdown}>
+                      <div className={styles.paymentSplitItem}>
+                        <div className={styles.splitIconLabel}>
+                          <Smartphone size={13} className={styles.gpayIcon} />
+                          <span>GPay / UPI:</span>
+                        </div>
+                        <strong className={styles.gpayVal}>{formatCurrency(c.gpayTotal)}</strong>
+                      </div>
+
+                      <div className={styles.paymentSplitItem}>
+                        <div className={styles.splitIconLabel}>
+                          <Banknote size={13} className={styles.cashIcon} />
+                          <span>Cash:</span>
+                        </div>
+                        <strong className={styles.cashVal}>{formatCurrency(c.cashTotal)}</strong>
+                      </div>
+                    </div>
+
+                    <div className={styles.counterCardFooter}>
+                      <span>{c.ordersCount} {c.ordersCount === 1 ? 'order' : 'orders'} fulfilled</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Festival Category Management Provision */}
             <FestivalCategoryManager cakes={cakes} />
 
@@ -216,6 +322,18 @@ export default function AdminDashboard() {
                 </div>
               </Link>
 
+              <Link to="/counter" className={styles.navActionCard} target="_blank" rel="noopener noreferrer">
+                <div className={styles.navCardIcon}>
+                  <Store size={22} />
+                </div>
+                <div>
+                  <h3 className={styles.navCardTitle}>Delivery Counter Portal</h3>
+                  <p className={styles.navCardDesc}>
+                    Counter login (Counters 1-4), order search, GPay/Cash mark collected, and revoke status.
+                  </p>
+                </div>
+              </Link>
+
               <Link to="/admin/cakes" className={styles.navActionCard}>
                 <div className={styles.navCardIcon}>
                   <Cake size={22} />
@@ -228,7 +346,7 @@ export default function AdminDashboard() {
                 </div>
               </Link>
 
-              <Link to="/admin/danger" className={`${styles.navActionCard} ${styles.dangerCard}`}>
+              <Link to="/admin/danger-zone" className={`${styles.navActionCard} ${styles.dangerCard}`}>
                 <div className={`${styles.navCardIcon} ${styles.dangerCardIcon}`}>
                   <ShieldAlert size={22} />
                 </div>

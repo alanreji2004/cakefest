@@ -262,6 +262,64 @@ export async function updateOrderStatus(orderId, status) {
   return true;
 }
 
+export async function markOrderCollected({
+  orderId,
+  counterNumber,
+  paymentMode,
+  remarks = ''
+}) {
+  const docRef = doc(db, ORDERS_COLLECTION, orderId);
+  const cNum = Number(counterNumber) || 1;
+  const pMode = (paymentMode || 'cash').toLowerCase();
+
+  const updateData = {
+    status: 'completed',
+    counterNumber: cNum,
+    counterName: `Counter ${cNum}`,
+    paymentMode: pMode,
+    remarks: (remarks || '').trim(),
+    collectedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  await updateDoc(docRef, updateData);
+
+  await logAdminAction({
+    adminId: `Counter ${cNum}`,
+    action: 'COLLECT_ORDER',
+    targetId: orderId,
+    description: `Order collected at Counter ${cNum} via ${pMode.toUpperCase()}${remarks ? ` (Remarks: ${remarks})` : ''}`,
+  });
+
+  return true;
+}
+
+export async function revokeOrderCollection(orderId, counterNumber = null) {
+  const docRef = doc(db, ORDERS_COLLECTION, orderId);
+  const cNum = counterNumber ? Number(counterNumber) : null;
+
+  const updateData = {
+    status: 'active',
+    revokedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (cNum) {
+    updateData.revokedByCounter = cNum;
+  }
+
+  await updateDoc(docRef, updateData);
+
+  await logAdminAction({
+    adminId: cNum ? `Counter ${cNum}` : 'admin',
+    action: 'REVOKE_ORDER_COLLECTION',
+    targetId: orderId,
+    description: `Order status revoked from completed back to active by Counter ${cNum || 'Admin'}`,
+  });
+
+  return true;
+}
+
 export async function deleteOrder(orderId, softDelete = true) {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
 

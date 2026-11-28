@@ -16,22 +16,25 @@ import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
 import CakeManagement from './pages/CakeManagement/CakeManagement';
 import OrderManagement from './pages/OrderManagement/OrderManagement';
 import DangerZone from './pages/DangerZone/DangerZone';
+import CounterPortal from './pages/CounterPortal/CounterPortal';
 
 function AppContent() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isCounterRoute = location.pathname.startsWith('/counter');
 
   return (
     <>
-
-      {!isAdminRoute && <Navbar />}
+      {!isAdminRoute && !isCounterRoute && <Navbar />}
 
       <Routes>
-
         <Route path="/" element={<Home />} />
         <Route path="/cart" element={<Navigate to="/checkout" replace />} />
         <Route path="/checkout" element={<OrderConfirmation />} />
         <Route path="/order-success" element={<OrderSuccess />} />
+
+        {/* Counter Delivery & Collection Portal */}
+        <Route path="/counter" element={<CounterPortal />} />
 
         {/* Admin Authentication */}
         <Route path="/admin/login" element={<AdminLogin />} />
