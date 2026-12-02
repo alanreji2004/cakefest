@@ -436,12 +436,14 @@
 
   .topActions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .exportBtn,
   .addCakeBtn {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
+    min-height: 40px;
   }
 
   .statusBreakdown {

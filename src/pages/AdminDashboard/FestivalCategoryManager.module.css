@@ -103,7 +103,7 @@
 /* Category Grid */
 .categoryList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -259,8 +259,8 @@
 }
 
 .inputWrapper {
-  flex: 1;
-  min-width: 260px;
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .addInput {
@@ -411,4 +411,43 @@
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+@media (max-width: 540px) {
+  .categoryCard {
+    padding: 16px;
+  }
+
+  .addCategoryForm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inputWrapper {
+    flex: none;
+    width: 100%;
+  }
+
+  .addInput,
+  .editInput {
+    font-size: 1rem;
+  }
+
+  .addBtn {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .modalActions {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .modalCancelBtn,
+  .modalDeleteBtn,
+  .modalPrimaryBtn {
+    width: 100%;
+    justify-content: center;
+  }
 }

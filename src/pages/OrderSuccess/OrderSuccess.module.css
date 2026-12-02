@@ -353,19 +353,58 @@
   }
 }
 
-/* Mobile Responsiveness (320px - 480px) */
+/* Mobile Responsiveness (320px - 640px) */
+@media (max-width: 640px) {
+  .page {
+    padding: 18px 12px 64px;
+    align-items: flex-start;
+  }
+
+  .receiptCard {
+    padding: 18px 16px;
+    border-radius: var(--radius-lg);
+    gap: 16px;
+  }
+}
+
 @media (max-width: 480px) {
   .detailsGrid {
     grid-template-columns: 1fr;
     gap: 8px;
   }
 
-  .actionButtons {
-    flex-direction: column;
+  .itemRow {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px;
   }
 
-  .receiptCard {
-    padding: 16px;
-    border-radius: var(--radius-lg);
+  .itemNameCol {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .itemNameText {
+    white-space: normal;
+  }
+
+  .itemQtyCol {
+    margin: 0;
+  }
+
+  .actionButtons {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .printBtn,
+  .homeBtn {
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding: 12px 18px;
+    font-size: 0.94rem;
   }
 }
