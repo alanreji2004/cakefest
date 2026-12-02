@@ -1039,8 +1039,9 @@
   }
 
   .searchBox {
+    flex: none;
     width: 100%;
-    min-width: 100%;
+    min-width: 0;
   }
 
   .filterControls {

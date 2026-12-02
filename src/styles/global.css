@@ -93,14 +93,16 @@ img {
 }
 
 @media (max-width: 640px) {
-  .container {
+  .container,
+  .container-admin {
     padding-left: 16px;
     padding-right: 16px;
   }
 }
 
 @media (max-width: 360px) {
-  .container {
+  .container,
+  .container-admin {
     padding-left: 12px;
     padding-right: 12px;
   }

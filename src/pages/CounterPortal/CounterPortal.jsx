@@ -292,7 +292,7 @@ export default function CounterPortal() {
               <span className={styles.headerOrg}>St. Mary's Youth Association Kundara</span>
               <div className={styles.activeCounterBadge}>
                 <span className={styles.livePulse}></span>
-                <strong>Counter {activeCounter} Station Active</strong>
+                <strong>Counter {activeCounter}</strong>
               </div>
             </div>
           </div>
@@ -305,21 +305,6 @@ export default function CounterPortal() {
               <span className={styles.pillSub}>
                 (GPay: {formatCurrency(myCounterStats.gpayAmount)} • Cash: {formatCurrency(myCounterStats.cashAmount)})
               </span>
-            </div>
-
-            {/* Switch Counter Select */}
-            <div className={styles.switchWrapper}>
-              <label htmlFor="stationSelect" className={styles.switchLabel}>Station:</label>
-              <select
-                id="stationSelect"
-                value={activeCounter}
-                onChange={(e) => handleSwitchCounter(Number(e.target.value))}
-                className={styles.stationSelect}
-              >
-                {COUNTER_OPTIONS.map((num) => (
-                  <option key={num} value={num}>Counter {num}</option>
-                ))}
-              </select>
             </div>
 
             <button

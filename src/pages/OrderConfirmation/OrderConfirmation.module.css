@@ -479,27 +479,97 @@
   background-color: var(--color-primary-dark);
 }
 
-/* Mobile Responsiveness (320px - 480px) */
-@media (max-width: 480px) {
+/* Tablet & Mobile Responsiveness (<= 640px) */
+@media (max-width: 640px) {
+  .page {
+    padding: 16px 0 48px;
+  }
+
+  .topNav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .contentGrid {
+    gap: 16px;
+  }
+
   .cardSection {
-    padding: 14px;
+    padding: 16px;
     border-radius: var(--radius-md);
   }
 
+  .input,
+  .textarea {
+    font-size: 1rem; /* Prevents auto-zoom on iOS when focusing form inputs */
+  }
+
+  .phoneInput {
+    font-size: 1rem;
+  }
+
+  .emptyCard {
+    width: 100%;
+    padding: 36px 20px;
+  }
+}
+
+/* Small Mobile Screens (320px - 480px) */
+@media (max-width: 480px) {
   .itemRow {
-    padding: 8px 10px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 10px 12px;
+    gap: 10px;
   }
 
   .itemImageWrapper {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .itemInfo {
+    flex: 1 1 calc(100% - 62px);
   }
 
   .itemName {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
   }
 
   .itemRate {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
+  }
+
+  .itemActions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .grandTotalLabel {
+    font-size: 0.98rem;
+  }
+
+  .grandTotalValue {
+    font-size: 1.15rem;
+  }
+
+  .placeOrderBtn {
+    font-size: 0.94rem;
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cardSection {
+    padding: 12px;
+  }
+
+  .countryCode {
+    padding: 0 10px;
+    font-size: 0.85rem;
   }
 }
