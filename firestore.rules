@@ -13,7 +13,18 @@ service cloud.firestore {
 
     match /cakes/{cakeId} {
       allow read: if resource.data.isActive == true || isAdmin();
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        resource.data.isActive == true &&
+        resource.data.availableCount is number &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['availableCount', 'isActive', 'updatedAt']) &&
+        request.resource.data.availableCount is number &&
+        request.resource.data.availableCount >= 0 &&
+        request.resource.data.availableCount < resource.data.availableCount &&
+        (request.resource.data.availableCount == 0
+          ? request.resource.data.isActive == false
+          : request.resource.data.isActive == resource.data.isActive)
+      );
     }
 
     match /orders/{orderId} {
@@ -24,8 +35,12 @@ service cloud.firestore {
                        request.resource.data.items is list &&
                        request.resource.data.items.size() > 0 &&
                        request.resource.data.totalItems is number &&
+                       request.resource.data.totalItems > 0 &&
                        request.resource.data.totalAmount is number &&
-                       request.resource.data.tokenNumber is number;
+                       request.resource.data.totalAmount > 0 &&
+                       request.resource.data.tokenNumber is number &&
+                       request.resource.data.tokenNumber >= 1 &&
+                       request.resource.data.status == 'active';
       allow read: if isAdmin();
       allow update, delete: if isAdmin();
     }

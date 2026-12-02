@@ -28,23 +28,21 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
     throw new Error('Cannot place an empty order. Please select at least one cake.');
   }
 
-  const itemSnapshots = items.map((item) => {
-    const price = Number(item.price) || 0;
-    const quantity = Number(item.quantity) || 1;
+  const preliminaryItems = items.map((item) => {
+    const quantity = Math.floor(Number(item.quantity));
+    if (!Number.isFinite(quantity) || quantity < 1) {
+      throw new Error(`Invalid quantity for "${item.name || 'Cake'}".`);
+    }
     return {
       cakeId: item.cakeId || item.id,
       cakeNameSnapshot: item.name || item.cakeNameSnapshot || 'Cake',
       weightSnapshot: Number(item.weight) || 500,
       weightUnitSnapshot: item.weightUnit || 'g',
-      priceSnapshot: price,
-      quantity: quantity,
-      subtotal: calculateItemSubtotal(price, quantity),
+      priceSnapshot: Number(item.price) || 0,
+      quantity,
       imageUrlSnapshot: item.imageUrl || '',
     };
   });
-
-  const totalItems = calculateTotalItems(itemSnapshots);
-  const totalAmount = calculateGrandTotal(itemSnapshots);
 
   const counterRef = doc(db, SETTINGS_COLLECTION, TOKEN_COUNTER_DOC);
   const newOrderRef = doc(collection(db, ORDERS_COLLECTION));
@@ -66,38 +64,63 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
 
     assignedTokenNumber = nextToken;
 
-    // Check and decrement stock for limited cakes
+    // Verify authoritative cake availability, active state, pricing, and stock limits
     const cakeUpdates = [];
-    for (const item of itemSnapshots) {
+    const verifiedItems = [];
+
+    for (const item of preliminaryItems) {
       const cakeId = item.cakeId;
-      if (cakeId) {
-        const cakeRef = doc(db, CAKES_COLLECTION, cakeId);
-        const cakeSnap = await transaction.get(cakeRef);
-        if (cakeSnap.exists()) {
-          const cakeData = cakeSnap.data();
-          if (
-            cakeData.availableCount !== null &&
-            cakeData.availableCount !== undefined &&
-            typeof cakeData.availableCount === 'number'
-          ) {
-            if (cakeData.availableCount < item.quantity) {
-              throw new Error(
-                `Only ${cakeData.availableCount} unit(s) remaining for "${cakeData.name}". Please adjust your cart.`
-              );
-            }
-            const remaining = cakeData.availableCount - item.quantity;
-            const updatePayload = {
-              availableCount: Math.max(0, remaining),
-              updatedAt: serverTimestamp(),
-            };
-            if (remaining <= 0) {
-              updatePayload.isActive = false; // automatically deactivated when out of stock
-            }
-            cakeUpdates.push({ ref: cakeRef, updatePayload });
-          }
-        }
+      if (!cakeId) {
+        throw new Error(`Missing product reference for "${item.cakeNameSnapshot}".`);
       }
+
+      const cakeRef = doc(db, CAKES_COLLECTION, cakeId);
+      const cakeSnap = await transaction.get(cakeRef);
+      if (!cakeSnap.exists()) {
+        throw new Error(`"${item.cakeNameSnapshot}" is no longer available in the catalogue.`);
+      }
+
+      const cakeData = cakeSnap.data();
+      if (cakeData.isActive === false) {
+        throw new Error(`"${cakeData.name || item.cakeNameSnapshot}" is currently out of stock or unavailable.`);
+      }
+
+      if (
+        cakeData.availableCount !== null &&
+        cakeData.availableCount !== undefined &&
+        typeof cakeData.availableCount === 'number'
+      ) {
+        if (cakeData.availableCount < item.quantity) {
+          throw new Error(
+            `Only ${cakeData.availableCount} unit(s) remaining for "${cakeData.name}". Please adjust your cart.`
+          );
+        }
+        const remaining = cakeData.availableCount - item.quantity;
+        const updatePayload = {
+          availableCount: Math.max(0, remaining),
+          updatedAt: serverTimestamp(),
+        };
+        if (remaining <= 0) {
+          updatePayload.isActive = false; // automatically deactivated when out of stock
+        }
+        cakeUpdates.push({ ref: cakeRef, updatePayload });
+      }
+
+      const authoritativePrice = Number(cakeData.price) || item.priceSnapshot;
+      verifiedItems.push({
+        cakeId,
+        cakeNameSnapshot: cakeData.name || item.cakeNameSnapshot,
+        weightSnapshot: Number(cakeData.weight) || item.weightSnapshot,
+        weightUnitSnapshot: cakeData.weightUnit || item.weightUnitSnapshot,
+        priceSnapshot: authoritativePrice,
+        quantity: item.quantity,
+        subtotal: calculateItemSubtotal(authoritativePrice, item.quantity),
+        imageUrlSnapshot: cakeData.imageUrl || item.imageUrlSnapshot || '',
+      });
     }
+
+    const totalItems = calculateTotalItems(verifiedItems);
+    const totalAmount = calculateGrandTotal(verifiedItems);
 
     // 2. Transaction Writes
     orderData = {
@@ -105,11 +128,12 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
       tokenNumber: assignedTokenNumber,
       customerName: customerName.trim(),
       mobileNumber: mobileNumber.trim(),
-      items: itemSnapshots,
+      items: verifiedItems,
       totalItems,
       totalAmount,
       notes: notes.trim(),
       status: 'active',
+      isDeactivated: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
@@ -227,7 +251,9 @@ export async function updateOrder(orderId, updatePayload) {
   };
 
   if (updatePayload.status) {
-    finalUpdate.status = updatePayload.status;
+    const normalizedStatus = updatePayload.status.toLowerCase();
+    finalUpdate.status = normalizedStatus;
+    finalUpdate.isDeactivated = normalizedStatus === 'cancelled';
   }
   if (updatePayload.notes !== undefined) {
     finalUpdate.notes = updatePayload.notes.trim();
@@ -246,9 +272,11 @@ export async function updateOrder(orderId, updatePayload) {
 }
 
 export async function updateOrderStatus(orderId, status) {
+  const normalizedStatus = (status || 'active').toLowerCase();
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
   await updateDoc(docRef, {
-    status,
+    status: normalizedStatus,
+    isDeactivated: normalizedStatus === 'cancelled',
     updatedAt: serverTimestamp(),
   });
 
@@ -256,7 +284,7 @@ export async function updateOrderStatus(orderId, status) {
     adminId: auth.currentUser?.email || 'admin',
     action: 'UPDATE_ORDER_STATUS',
     targetId: orderId,
-    description: `Order status changed to "${status}"`,
+    description: `Order status changed to "${normalizedStatus}"`,
   });
 
   return true;
@@ -274,6 +302,7 @@ export async function markOrderCollected({
 
   const updateData = {
     status: 'completed',
+    isDeactivated: false,
     counterNumber: cNum,
     counterName: `Counter ${cNum}`,
     paymentMode: pMode,
@@ -300,6 +329,7 @@ export async function revokeOrderCollection(orderId, counterNumber = null) {
 
   const updateData = {
     status: 'active',
+    isDeactivated: false,
     revokedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };

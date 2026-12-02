@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Search,
   FileDown,
@@ -9,10 +8,7 @@ import {
   ArrowUpDown,
   ShoppingBag,
   AlertCircle,
-  Store,
-  CheckCircle2,
-  Clock,
-  Ban
+  CheckCircle2
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import OrderEditModal from './OrderEditModal';
@@ -68,10 +64,11 @@ export default function OrderManagement() {
     }
 
     if (dateFilter === 'today') {
-      const today = new Date().toDateString();
+      const now = new Date();
+      const todayStr = now.toDateString();
       result = result.filter((o) => {
         const orderDate = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0);
-        return orderDate.toDateString() === today;
+        return orderDate.toDateString() === todayStr;
       });
     }
 
@@ -165,7 +162,7 @@ export default function OrderManagement() {
             <Search size={18} className={styles.searchIcon} />
             <input
               type="text"
-              placeholder="Search by Token (e.g. #000, 0), Name, or Mobile Number..."
+              placeholder="Search by Token (e.g. #001, 1), Name, or Mobile Number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={styles.searchInput}
@@ -219,7 +216,7 @@ export default function OrderManagement() {
                 title="Toggle Sort Order"
               >
                 <ArrowUpDown size={15} />
-                <span>{sortOrder === 'newest' ? 'Newest Tokens First' : 'Oldest (Token 0 First)'}</span>
+                <span>{sortOrder === 'newest' ? 'Newest Tokens First' : 'Oldest (Token 1 First)'}</span>
               </button>
             </div>
           </div>
@@ -334,17 +331,28 @@ export default function OrderManagement() {
                           </span>
                         </td>
 
-                        {/* Status Select */}
+                        {/* Status Select / Counter Completion Badge */}
                         <td>
-                          <select
-                            value={order.status || 'active'}
-                            onChange={(e) => handleStatusChange(orderId, e.target.value)}
-                            className={`${styles.statusSelect} ${styles[`status_${order.status || 'active'}`]}`}
-                          >
-                            <option value="active">Active</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
-                          </select>
+                          {(order.status || '').toLowerCase() === 'completed' ? (
+                            <span
+                              className={styles.completedReadonlyBadge}
+                              title={`Marked collected via Counter Portal${order.counterNumber ? ` (Counter ${order.counterNumber})` : ''}`}
+                            >
+                              <CheckCircle2 size={13} />
+                              <span>
+                                Completed{order.counterNumber ? ` (C${order.counterNumber})` : ''}
+                              </span>
+                            </span>
+                          ) : (
+                            <select
+                              value={order.status || 'active'}
+                              onChange={(e) => handleStatusChange(orderId, e.target.value)}
+                              className={`${styles.statusSelect} ${styles[`status_${order.status || 'active'}`]}`}
+                            >
+                              <option value="active">Active</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          )}
                         </td>
 
                         <td>
@@ -369,9 +377,10 @@ export default function OrderManagement() {
 
                             <button
                               type="button"
-                              className={styles.cancelBtn}
+                              className={styles.deleteActionBtn}
                               onClick={() => setDeletingOrder(order)}
-                              title="Cancel / Deactivate Order"
+                              title="Cancel or Delete Order"
+                              aria-label="Cancel or Delete Order"
                             >
                               <Trash2 size={15} />
                             </button>
@@ -443,7 +452,15 @@ export default function OrderManagement() {
               onClick={() => handleConfirmCancelDelete(true)}
               disabled={isDeleting}
             >
-              {isDeleting ? 'Updating...' : 'Cancel Order (Soft Delete)'}
+              {isDeleting ? 'Updating...' : 'Cancel Order'}
+            </button>
+            <button
+              type="button"
+              className={styles.dialogHardDeleteBtn}
+              onClick={() => handleConfirmCancelDelete(false)}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'Deleting...' : 'Delete Permanently'}
             </button>
           </div>
         </div>

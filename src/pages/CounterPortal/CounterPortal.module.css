@@ -10,25 +10,24 @@
 }
 
 /* ============================================================ */
-/* 1. LOGIN SCREEN STYLES                                       */
+/* 1. LOGIN SCREEN STYLES (Simple Black & White)                */
 /* ============================================================ */
 .loginPage {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bg-page);
+  background-color: #ffffff;
   padding: 24px 16px;
 }
 
 .loginCard {
   width: 100%;
-  max-width: 520px;
+  max-width: 420px;
   background-color: #ffffff;
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-xl);
-  padding: 32px 28px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  padding: 28px 24px;
 }
 
 .loginHeader {
@@ -36,66 +35,31 @@
   margin-bottom: 24px;
 }
 
-.loginLogoBadge {
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 12px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background-color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-}
-
-.loginLogoImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.orgTag {
-  font-size: 0.72rem;
+.loginTitle {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-primary);
-  display: block;
+  color: #000000;
   margin-bottom: 4px;
 }
 
-.loginTitle {
-  font-family: var(--font-heading);
-  font-size: 1.55rem;
-  font-weight: 800;
-  color: var(--color-text-main);
-  letter-spacing: -0.02em;
-  margin-bottom: 6px;
-}
-
 .loginSubtitle {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  line-height: 1.45;
+  font-size: 0.84rem;
+  color: #525252;
 }
 
 .loginForm {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .formAlert {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background-color: var(--color-danger-bg);
-  border: 1px solid var(--color-danger-border);
-  color: var(--color-danger);
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 10px 12px;
+  border-radius: 6px;
   font-size: 0.82rem;
   font-weight: 500;
 }
@@ -103,60 +67,45 @@
 .formGroup {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .formLabel {
   font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--color-text-main);
+  font-weight: 600;
+  color: #171717;
 }
 
 /* Counter Choice Tiles */
 .counterChoiceGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .counterChoiceBtn {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 8px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-subtle);
-  border: 1.5px solid var(--color-border);
+  padding: 10px 6px;
+  border-radius: 6px;
+  background-color: #ffffff;
+  border: 1px solid #d4d4d4;
+  color: #171717;
+  font-size: 0.84rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .counterChoiceBtn:hover {
-  background-color: #ffffff;
-  border-color: var(--color-primary);
+  border-color: #000000;
 }
 
 .counterChoiceSelected {
-  background-color: #ffffff;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(146, 64, 14, 0.15);
-}
-
-.counterChoiceIcon {
-  color: var(--color-primary);
-  margin-bottom: 4px;
-}
-
-.counterChoiceTitle {
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: var(--color-text-main);
-}
-
-.counterChoiceSub {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
+  background-color: #000000;
+  border-color: #000000;
+  color: #ffffff;
 }
 
 .passwordWrapper {
@@ -165,27 +114,28 @@
   align-items: center;
 }
 
-.lockIcon {
-  position: absolute;
-  left: 14px;
-  color: var(--color-text-tertiary);
-  pointer-events: none;
+.passwordInput {
+  padding-left: 12px;
+  padding-right: 40px;
+  height: 42px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #d4d4d4;
+  background-color: #ffffff;
+  color: #000000;
+  width: 100%;
+  outline: none;
 }
 
-.passwordInput {
-  padding-left: 40px;
-  padding-right: 42px;
-  height: 44px;
-  font-size: 0.9rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-card);
-  width: 100%;
+.passwordInput:focus {
+  border-color: #000000;
+  box-shadow: none;
 }
 
 .togglePasswordBtn {
   position: absolute;
-  right: 12px;
-  color: var(--color-text-tertiary);
+  right: 10px;
+  color: #525252;
   background: none;
   border: none;
   cursor: pointer;
@@ -193,29 +143,26 @@
 }
 
 .togglePasswordBtn:hover {
-  color: var(--color-text-main);
+  color: #000000;
 }
 
 .loginSubmitBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 46px;
-  background-color: var(--color-primary);
+  height: 44px;
+  background-color: #000000;
   color: #ffffff;
-  font-size: 0.92rem;
-  font-weight: 800;
-  border-radius: var(--radius-md);
-  box-shadow: 0 4px 12px rgba(146, 64, 14, 0.25);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
   cursor: pointer;
   border: none;
-  transition: all var(--transition-fast);
+  transition: background-color 0.15s ease;
 }
 
 .loginSubmitBtn:hover {
-  background-color: var(--color-primary-dark);
-  transform: translateY(-1px);
+  background-color: #262626;
 }
 
 /* ============================================================ */

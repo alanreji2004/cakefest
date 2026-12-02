@@ -24,6 +24,16 @@ export function formatDateTime(timestamp) {
   }).format(date);
 }
 
+function sanitizeCSVField(val) {
+  const str = String(val ?? '');
+  const escaped = str.replace(/"/g, '""');
+  // Prevent CSV/Excel formula injection
+  if (/^[=+\-@\t\r]/.test(escaped)) {
+    return `"'${escaped}"`;
+  }
+  return `"${escaped}"`;
+}
+
 export function exportOrdersToCSV(orders = [], filename = `st_marys_cakefest_orders_${Date.now()}.csv`) {
   const headers = [
     'Token Number',
@@ -46,15 +56,15 @@ export function exportOrdersToCSV(orders = [], filename = `st_marys_cakefest_ord
     const dateFormatted = formatDateTime(order.createdAt);
 
     return [
-      `"${tokenFormatted}"`,
-      `"${(order.customerName || '').replace(/"/g, '""')}"`,
-      `"${order.mobileNumber || ''}"`,
-      `"${itemsSummary.replace(/"/g, '""')}"`,
+      sanitizeCSVField(tokenFormatted),
+      sanitizeCSVField(order.customerName || ''),
+      sanitizeCSVField(order.mobileNumber || ''),
+      sanitizeCSVField(itemsSummary),
       order.totalItems || 0,
       order.totalAmount || 0,
-      `"${order.status || 'active'}"`,
-      `"${dateFormatted}"`,
-      `"${order.id || order.orderId || ''}"`
+      sanitizeCSVField(order.status || 'active'),
+      sanitizeCSVField(dateFormatted),
+      sanitizeCSVField(order.id || order.orderId || '')
     ].join(',');
   });
 

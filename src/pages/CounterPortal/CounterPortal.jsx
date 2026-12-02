@@ -1,14 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Store,
   Search,
   CheckCircle2,
   RotateCcw,
   LogOut,
-  Smartphone,
-  Banknote,
-  Lock,
-  AlertCircle,
   Eye,
   EyeOff,
   ShoppingBag,
@@ -25,7 +20,6 @@ import {
 } from '../../services/orderService';
 import { formatCurrency } from '../../utils/currency';
 import { formatTokenNumber } from '../../utils/tokenFormatter';
-import { formatDateTime } from '../../utils/exportUtils';
 import { useToast } from '../../context/ToastContext';
 import youthLogo from '../../assets/youthlogo.webp';
 import styles from './CounterPortal.module.css';
@@ -103,12 +97,15 @@ export default function CounterPortal() {
 
   // Orders Filtered & Sorted
   const filteredOrders = useMemo(() => {
-    let result = [...orders];
+    // Only active/completed orders (exclude cancelled or deactivated orders)
+    let result = orders.filter(
+      (o) => (o.status || 'active').toLowerCase() !== 'cancelled' && !o.isDeactivated
+    );
 
     // Filter by tab
     if (filterTab === 'pending') {
       result = result.filter(
-        (o) => (o.status || 'active').toLowerCase() === 'active' && !o.isDeactivated
+        (o) => (o.status || 'active').toLowerCase() === 'active'
       );
     } else if (filterTab === 'collected') {
       result = result.filter(
@@ -154,6 +151,7 @@ export default function CounterPortal() {
     const myOrders = orders.filter(
       (o) =>
         (o.status || '').toLowerCase() === 'completed' &&
+        !o.isDeactivated &&
         Number(o.counterNumber) === activeCounter
     );
 
@@ -178,7 +176,11 @@ export default function CounterPortal() {
   ).length;
 
   const collectedCount = orders.filter(
-    (o) => (o.status || '').toLowerCase() === 'completed'
+    (o) => (o.status || '').toLowerCase() === 'completed' && !o.isDeactivated
+  ).length;
+
+  const allValidCount = orders.filter(
+    (o) => (o.status || 'active').toLowerCase() !== 'cancelled' && !o.isDeactivated
   ).length;
 
   // Mark Collected Confirmation
@@ -205,33 +207,26 @@ export default function CounterPortal() {
   };
 
   // ==============================================================
-  // 1. LOGIN SCREEN (If not authenticated to a counter)
+  // 1. LOGIN SCREEN (Simple Black & White)
   // ==============================================================
   if (!activeCounter) {
     return (
       <div className={styles.loginPage}>
         <div className={styles.loginCard}>
           <div className={styles.loginHeader}>
-            <div className={styles.loginLogoBadge}>
-              <img src={youthLogo} alt="Youth Association Logo" className={styles.loginLogoImg} />
-            </div>
-            <span className={styles.orgTag}>St. Mary's Youth Association Kundara</span>
-            <h1 className={styles.loginTitle}>Delivery Counter Login</h1>
-            <p className={styles.loginSubtitle}>
-              Select your delivery station and enter the counter password to fulfill customer cake orders.
-            </p>
+            <h1 className={styles.loginTitle}>Counter Login</h1>
+            <p className={styles.loginSubtitle}>St. Mary's Youth Association Kundara</p>
           </div>
 
           <form onSubmit={handleLogin} className={styles.loginForm} noValidate>
             {loginError && (
               <div className={styles.formAlert}>
-                <AlertCircle size={16} />
                 <span>{loginError}</span>
               </div>
             )}
 
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Select Delivery Counter Station:</label>
+              <label className={styles.formLabel}>Counter</label>
               <div className={styles.counterChoiceGrid}>
                 {COUNTER_OPTIONS.map((num) => (
                   <button
@@ -240,9 +235,7 @@ export default function CounterPortal() {
                     className={`${styles.counterChoiceBtn} ${selectedCounterChoice === num ? styles.counterChoiceSelected : ''}`}
                     onClick={() => setSelectedCounterChoice(num)}
                   >
-                    <Store size={22} className={styles.counterChoiceIcon} />
-                    <strong className={styles.counterChoiceTitle}>Counter {num}</strong>
-                    <span className={styles.counterChoiceSub}>Station {num}</span>
+                    Counter {num}
                   </button>
                 ))}
               </div>
@@ -250,14 +243,13 @@ export default function CounterPortal() {
 
             <div className={styles.formGroup}>
               <label htmlFor="counterPassword" className={styles.formLabel}>
-                Counter Password:
+                Password
               </label>
               <div className={styles.passwordWrapper}>
-                <Lock size={16} className={styles.lockIcon} />
                 <input
                   id="counterPassword"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter counter password"
+                  placeholder="Enter password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   className={styles.passwordInput}
@@ -276,8 +268,7 @@ export default function CounterPortal() {
             </div>
 
             <button type="submit" className={styles.loginSubmitBtn}>
-              <CheckCircle2 size={18} />
-              <span>Login as Counter {selectedCounterChoice}</span>
+              Login to Counter {selectedCounterChoice}
             </button>
           </form>
         </div>
@@ -397,7 +388,7 @@ export default function CounterPortal() {
             >
               <ShoppingBag size={16} />
               <span>All Orders</span>
-              <span className={styles.tabBadgeNeutral}>{orders.length}</span>
+              <span className={styles.tabBadgeNeutral}>{allValidCount}</span>
             </button>
           </div>
         </div>
@@ -542,6 +533,7 @@ export default function CounterPortal() {
       {/* Mark Collected Popup Modal */}
       {orderToCollect && (
         <CollectOrderModal
+          key={orderToCollect.id || orderToCollect.orderId}
           isOpen={Boolean(orderToCollect)}
           onClose={() => setOrderToCollect(null)}
           order={orderToCollect}

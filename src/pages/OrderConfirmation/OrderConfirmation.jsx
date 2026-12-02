@@ -16,7 +16,7 @@ export default function OrderConfirmation() {
 
   const [customerName, setCustomerName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
-  const [notes, setNotes] = useState('');
+  const [notes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 

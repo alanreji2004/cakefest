@@ -75,6 +75,13 @@ export function validateCakeData(data) {
     }
   }
 
+  if (data.imageUrl && typeof data.imageUrl === 'string' && data.imageUrl.trim() !== '') {
+    const trimmedUrl = data.imageUrl.trim();
+    if (!/^https?:\/\/.+/i.test(trimmedUrl)) {
+      errors.imageUrl = 'Image URL must start with http:// or https://';
+    }
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors,

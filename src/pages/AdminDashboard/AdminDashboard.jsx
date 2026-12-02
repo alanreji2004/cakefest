@@ -76,7 +76,7 @@ export default function AdminDashboard() {
   const counterStats = useMemo(() => {
     return [1, 2, 3, 4].map((num) => {
       const counterOrders = orders.filter((o) => {
-        const isCompleted = (o.status || '').toLowerCase() === 'completed';
+        const isCompleted = (o.status || '').toLowerCase() === 'completed' && !o.isDeactivated;
         const orderCounter = Number(o.counterNumber);
         return isCompleted && orderCounter === num;
       });

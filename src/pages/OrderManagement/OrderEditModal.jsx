@@ -193,16 +193,21 @@ export default function OrderEditModal({
 
           <div className={styles.formGroup}>
             <label className={styles.label}>Order Status</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className={styles.select}
-              disabled={isSubmitting}
-            >
-              <option value="active">Active (Pending Pickup)</option>
-              <option value="completed">Completed (Picked Up)</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
+            {(order.status || '').toLowerCase() === 'completed' ? (
+              <div className={styles.statusReadonlyNote}>
+                Completed{order.counterNumber ? ` (Counter ${order.counterNumber})` : ''} — managed via Counter Portal
+              </div>
+            ) : (
+              <select
+                value={status === 'completed' ? 'active' : status}
+                onChange={(e) => setStatus(e.target.value)}
+                className={styles.select}
+                disabled={isSubmitting}
+              >
+                <option value="active">Active (Pending Pickup)</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            )}
           </div>
         </div>
 
