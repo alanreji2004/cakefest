@@ -13,7 +13,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  min-height: 64px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 12px;
 }
 
 .brand {
@@ -55,13 +58,12 @@
 
 .orgName {
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-weight: 700;
+  letter-spacing: 0.025em;
   color: var(--color-primary);
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
   line-height: 1.25;
 }
 
@@ -138,7 +140,14 @@
 
 @media (max-width: 480px) {
   .navContainer {
-    height: 58px;
+    min-height: 58px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 9px;
   }
 
   .logoWrapper {
@@ -149,16 +158,18 @@
 
   .orgName {
     font-size: 0.62rem;
-    max-width: 180px;
+    letter-spacing: 0.015em;
+    line-height: 1.2;
   }
 
   .festTitle {
     font-size: 0.96rem;
+    margin-top: 1px;
   }
 
   .cartButton {
     padding: 5px 10px;
-    gap: 7px;
+    gap: 6px;
   }
 
   .cartAmount {
@@ -177,11 +188,11 @@
   }
 
   .orgName {
-    font-size: 0.58rem;
-    max-width: 145px;
+    font-size: 0.56rem;
+    letter-spacing: 0.01em;
   }
 
   .festTitle {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 }

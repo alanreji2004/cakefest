@@ -296,23 +296,43 @@
   margin-top: 4px;
 }
 
-/* Mobile Adjustments (320px - 480px) */
-@media (max-width: 480px) {
+/* Mobile Adjustments (<= 640px) */
+@media (max-width: 640px) {
+  .page {
+    padding-bottom: 92px;
+  }
+
   .heroSection {
-    padding: 24px 0 16px;
+    padding: 20px 0 14px;
+  }
+
+  .orgTag {
+    font-size: 0.68rem;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+
+  .heroSubtitle {
+    margin-bottom: 14px;
   }
 
   .eventMeta {
-    gap: 8px;
+    flex-direction: column;
+    gap: 5px;
     font-size: 0.8rem;
-    padding: 6px 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 390px;
   }
 
-  .catalogueHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    margin-bottom: 16px;
+  .metaItem {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .metaDot {
+    display: none;
   }
 
   .searchSection {
@@ -321,12 +341,44 @@
 
   .searchInput {
     height: 44px;
-    font-size: 0.875rem;
+    font-size: 1rem; /* Prevents iOS Safari zoom on input focus */
     padding-left: 40px;
     padding-right: 70px;
   }
 
+  .searchInput::placeholder {
+    font-size: 0.8rem;
+  }
+
   .searchIcon {
     left: 14px;
+  }
+
+  .catalogueHeader {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .sectionTitle {
+    font-size: 1.2rem;
+  }
+
+  .sectionSubtitle {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .catalogueHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .eventMeta {
+    font-size: 0.76rem;
+    padding: 8px 10px;
   }
 }
