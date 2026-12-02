@@ -50,7 +50,7 @@
 
 @media (min-width: 820px) {
   .contentGrid {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 0.9fr 1.1fr;
     gap: 24px;
     align-items: start;
   }
@@ -252,6 +252,34 @@
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--color-primary);
+}
+
+.requiredTag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.detailsGuide {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.checkoutSubmitArea {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
 }
 
 /* Form Styling */

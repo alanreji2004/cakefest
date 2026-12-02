@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Trash2, ShoppingBag, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -20,6 +20,9 @@ export default function OrderConfirmation() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
+  const nameInputRef = useRef(null);
+  const mobileInputRef = useRef(null);
+
   if (isCartEmpty) {
     return (
       <div className={`container ${styles.emptyContainer}`}>
@@ -40,6 +43,27 @@ export default function OrderConfirmation() {
     );
   }
 
+  const handleNameChange = (val) => {
+    setCustomerName(val);
+    if (errors.customerName) {
+      const check = validateCustomerName(val);
+      if (check.isValid) {
+        setErrors((prev) => ({ ...prev, customerName: undefined }));
+      }
+    }
+  };
+
+  const handleMobileChange = (rawVal) => {
+    const digits = rawVal.replace(/\D/g, '');
+    setMobileNumber(digits);
+    if (errors.mobileNumber) {
+      const check = validateIndianMobile(digits);
+      if (check.isValid) {
+        setErrors((prev) => ({ ...prev, mobileNumber: undefined }));
+      }
+    }
+  };
+
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
 
@@ -57,7 +81,12 @@ export default function OrderConfirmation() {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error('Please resolve the errors highlighted below.');
+      toast.error('Please fill in your name and 10-digit mobile number correctly.');
+      const targetRef = newErrors.customerName ? nameInputRef : mobileInputRef;
+      if (targetRef.current) {
+        targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetRef.current.focus();
+      }
       return;
     }
 
@@ -104,8 +133,87 @@ export default function OrderConfirmation() {
           <h1 className={styles.pageTitle}>Review & Confirm Order</h1>
         </div>
 
-        <div className={styles.contentGrid}>
-          {/* Left Column: Cart Items Breakdown */}
+        <form onSubmit={handlePlaceOrder} className={styles.contentGrid} noValidate>
+          {/* First / Top Section: Customer Details Form */}
+          <section className={styles.cardSection}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.cardTitle}>Customer Details</h2>
+              <span className={styles.requiredTag}>Required</span>
+            </div>
+
+            <div className={styles.form}>
+              <p className={styles.detailsGuide}>
+                Please enter the full name and active 10-digit mobile number for your pickup token.
+              </p>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="customerName" className={styles.label}>
+                  Your Full Name <span className={styles.required}>*</span>
+                </label>
+                <input
+                  ref={nameInputRef}
+                  id="customerName"
+                  type="text"
+                  placeholder="e.g. John Mathew"
+                  value={customerName}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  onBlur={() => {
+                    if (customerName.trim()) {
+                      const check = validateCustomerName(customerName);
+                      if (!check.isValid) {
+                        setErrors((prev) => ({ ...prev, customerName: check.error }));
+                      }
+                    }
+                  }}
+                  className={`${styles.input} ${errors.customerName ? styles.inputError : ''}`}
+                  autoComplete="name"
+                  disabled={isSubmitting}
+                />
+                {errors.customerName && (
+                  <span className={styles.fieldError}>{errors.customerName}</span>
+                )}
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="mobileNumber" className={styles.label}>
+                  Mobile Number (for Order Token & Pickup) <span className={styles.required}>*</span>
+                </label>
+                <div className={styles.phoneInputWrapper}>
+                  <span className={styles.countryCode}>+91</span>
+                  <input
+                    ref={mobileInputRef}
+                    id="mobileNumber"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="9876543210"
+                    maxLength={10}
+                    value={mobileNumber}
+                    onChange={(e) => handleMobileChange(e.target.value)}
+                    onBlur={() => {
+                      if (mobileNumber.trim()) {
+                        const check = validateIndianMobile(mobileNumber);
+                        if (!check.isValid) {
+                          setErrors((prev) => ({ ...prev, mobileNumber: check.error }));
+                        }
+                      }
+                    }}
+                    className={`${styles.input} ${styles.phoneInput} ${errors.mobileNumber ? styles.inputError : ''}`}
+                    autoComplete="tel"
+                    disabled={isSubmitting}
+                  />
+                </div>
+                {errors.mobileNumber ? (
+                  <span className={styles.fieldError}>{errors.mobileNumber}</span>
+                ) : (
+                  <span className={styles.helperText}>
+                    Enter your 10-digit mobile number ({mobileNumber.length}/10 digits)
+                  </span>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Second Section: Selected Cakes & Order Summary */}
           <section className={styles.cardSection}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.cardTitle}>Selected Cakes ({totalItems})</h2>
@@ -183,73 +291,8 @@ export default function OrderConfirmation() {
                 <span className={styles.grandTotalValue}>{formatCurrency(totalAmount, true)}</span>
               </div>
             </div>
-          </section>
 
-          {/* Right Column: Customer Details Form & Place Order */}
-          <section className={styles.cardSection}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.cardTitle}>Customer Details</h2>
-            </div>
-
-            <form onSubmit={handlePlaceOrder} className={styles.form} noValidate>
-              <div className={styles.formGroup}>
-                <label htmlFor="customerName" className={styles.label}>
-                  Your Full Name <span className={styles.required}>*</span>
-                </label>
-                <input
-                  id="customerName"
-                  type="text"
-                  placeholder="e.g. John Mathew"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className={`${styles.input} ${errors.customerName ? styles.inputError : ''}`}
-                  autoComplete="name"
-                  disabled={isSubmitting}
-                />
-                {errors.customerName && (
-                  <span className={styles.fieldError}>{errors.customerName}</span>
-                )}
-              </div>
-
-              <div className={styles.formGroup}>
-                <label htmlFor="mobileNumber" className={styles.label}>
-                  Mobile Number (for Order Token & Pickup) <span className={styles.required}>*</span>
-                </label>
-                <div className={styles.phoneInputWrapper}>
-                  <span className={styles.countryCode}>+91</span>
-                  <input
-                    id="mobileNumber"
-                    type="tel"
-                    placeholder="9876543210"
-                    maxLength={10}
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
-                    className={`${styles.input} ${styles.phoneInput} ${errors.mobileNumber ? styles.inputError : ''}`}
-                    autoComplete="tel"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                {errors.mobileNumber ? (
-                  <span className={styles.fieldError}>{errors.mobileNumber}</span>
-                ) : (
-                  <span className={styles.helperText}></span>
-                )}
-              </div>
-
-              {/* <div className={styles.formGroup}>
-                <label htmlFor="orderNotes" className={styles.label}>
-                  Special Requests / Pickup Notes (Optional)
-                </label>
-                <textarea
-                  id="orderNotes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className={styles.textarea}
-                  disabled={isSubmitting}
-                />
-              </div> */}
-
+            <div className={styles.checkoutSubmitArea}>
               <div className={styles.noticeBox}>
                 <ShieldCheck size={18} className={styles.shieldIcon} />
                 <p className={styles.noticeText}>
@@ -271,9 +314,9 @@ export default function OrderConfirmation() {
                   </>
                 )}
               </button>
-            </form>
+            </div>
           </section>
-        </div>
+        </form>
       </div>
     </div>
   );
