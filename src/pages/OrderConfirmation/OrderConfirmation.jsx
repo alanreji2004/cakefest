@@ -154,7 +154,6 @@ export default function OrderConfirmation() {
                   ref={nameInputRef}
                   id="customerName"
                   type="text"
-                  placeholder="e.g. John Mathew"
                   value={customerName}
                   onChange={(e) => handleNameChange(e.target.value)}
                   onBlur={() => {
@@ -185,7 +184,6 @@ export default function OrderConfirmation() {
                     id="mobileNumber"
                     type="tel"
                     inputMode="numeric"
-                    placeholder="9876543210"
                     maxLength={10}
                     value={mobileNumber}
                     onChange={(e) => handleMobileChange(e.target.value)}
