@@ -19,6 +19,7 @@ import {
   clearArchivedOrders,
   subscribeToOrders
 } from '../../services/orderService';
+import { subscribeToCakes } from '../../services/cakeService';
 import { subscribeToAdminLogs } from '../../services/adminLogService';
 import { exportOrdersToCSV, exportOrdersToJSON, formatDateTime } from '../../utils/exportUtils';
 import { useToast } from '../../context/ToastContext';
@@ -26,6 +27,7 @@ import styles from './DangerZone.module.css';
 
 export default function DangerZone() {
   const [orders, setOrders] = useState([]);
+  const [cakes, setCakes] = useState([]);
   const [logs, setLogs] = useState([]);
   const [tokenCounterValue, setTokenCounterValue] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -48,18 +50,23 @@ export default function DangerZone() {
       setLoading(false);
     });
 
+    const unsubCakes = subscribeToCakes((data) => {
+      setCakes(data);
+    }, false);
+
     const unsubLogs = subscribeToAdminLogs((data) => {
       setLogs(data);
     }, 40);
 
     return () => {
       unsubOrders();
+      unsubCakes();
       unsubLogs();
     };
   }, []);
 
   const handleExportCSV = () => {
-    exportOrdersToCSV(orders, `st_marys_cakefest_orders_${Date.now()}.csv`);
+    exportOrdersToCSV(orders, `st_marys_cakefest_orders_${Date.now()}.csv`, cakes);
     toast.success('Orders exported as CSV.');
   };
 

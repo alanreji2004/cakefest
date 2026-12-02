@@ -8,7 +8,9 @@ import {
   ArrowUpDown,
   ShoppingBag,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  Tag,
+  FileSpreadsheet
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import OrderEditModal from './OrderEditModal';
@@ -19,7 +21,12 @@ import { subscribeToOrders, updateOrderStatus, deleteOrder } from '../../service
 import { subscribeToCakes } from '../../services/cakeService';
 import { formatCurrency } from '../../utils/currency';
 import { formatTokenNumber } from '../../utils/tokenFormatter';
-import { formatDateTime, exportOrdersToCSV } from '../../utils/exportUtils';
+import {
+  formatDateTime,
+  exportOrdersToCSV,
+  downloadOrderStickersPDF,
+  downloadCakeCountPDF
+} from '../../utils/exportUtils';
 import { useToast } from '../../context/ToastContext';
 import styles from './OrderManagement.module.css';
 
@@ -127,7 +134,30 @@ export default function OrderManagement() {
   };
 
   const handleExport = () => {
-    exportOrdersToCSV(filteredOrders, `st_marys_orders_${new Date().toISOString().slice(0, 10)}.csv`);
+    exportOrdersToCSV(
+      filteredOrders,
+      `st_marys_orders_${new Date().toISOString().slice(0, 10)}.csv`,
+      availableCakes
+    );
+    toast.success(`Exported ${filteredOrders.length} orders to CSV.`);
+  };
+
+  const handleDownloadStickers = () => {
+    try {
+      const count = downloadOrderStickersPDF(filteredOrders);
+      toast.success(`Generated 3-column A4 sticker sheet for ${count} order(s).`);
+    } catch (err) {
+      toast.warning(err.message || 'No printable orders available.');
+    }
+  };
+
+  const handleDownloadCakeCount = () => {
+    try {
+      const { totalCount } = downloadCakeCountPDF(filteredOrders, availableCakes);
+      toast.success(`Downloaded Cake Count PDF (Total Count: ${totalCount} cakes).`);
+    } catch (err) {
+      toast.error('Failed to generate cake count PDF: ' + err.message);
+    }
   };
 
   return (
@@ -148,8 +178,31 @@ export default function OrderManagement() {
             <button
               type="button"
               className={styles.exportBtn}
+              onClick={handleDownloadStickers}
+              disabled={filteredOrders.length === 0}
+              title="Download 3-column A4 packing stickers PDF for all active/completed orders"
+            >
+              <Tag size={16} />
+              <span>Download Stickers (PDF)</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.exportBtn}
+              onClick={handleDownloadCakeCount}
+              disabled={orders.length === 0}
+              title="Download Excel-style Cake Count summary PDF with Total Count"
+            >
+              <FileSpreadsheet size={16} />
+              <span>Cake Count (PDF)</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.exportBtn}
               onClick={handleExport}
               disabled={filteredOrders.length === 0}
+              title="Export CSV with every cake name as a column heading"
             >
               <FileDown size={16} />
               <span>Export {filteredOrders.length} Orders (CSV)</span>

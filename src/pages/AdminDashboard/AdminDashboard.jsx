@@ -14,7 +14,9 @@ import {
   Store,
   Smartphone,
   Banknote,
-  ExternalLink
+  ExternalLink,
+  Tag,
+  FileSpreadsheet
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
@@ -22,7 +24,12 @@ import FestivalCategoryManager from './FestivalCategoryManager';
 import { subscribeToOrders } from '../../services/orderService';
 import { subscribeToCakes } from '../../services/cakeService';
 import { formatCurrency } from '../../utils/currency';
-import { exportOrdersToCSV } from '../../utils/exportUtils';
+import {
+  exportOrdersToCSV,
+  downloadOrderStickersPDF,
+  downloadCakeCountPDF
+} from '../../utils/exportUtils';
+import { useToast } from '../../context/ToastContext';
 import styles from './AdminDashboard.module.css';
 
 export default function AdminDashboard() {
@@ -30,6 +37,7 @@ export default function AdminDashboard() {
   const [cakes, setCakes] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [loadingCakes, setLoadingCakes] = useState(true);
+  const toast = useToast();
 
   useEffect(() => {
     const unsubOrders = subscribeToOrders((data) => {
@@ -105,7 +113,30 @@ export default function AdminDashboard() {
   }, [orders]);
 
   const handleExportCSV = () => {
-    exportOrdersToCSV(orders, `st_marys_cakefest_orders_${new Date().toISOString().slice(0, 10)}.csv`);
+    exportOrdersToCSV(
+      orders,
+      `st_marys_cakefest_orders_${new Date().toISOString().slice(0, 10)}.csv`,
+      cakes
+    );
+    toast.success(`Exported ${orders.length} orders to CSV.`);
+  };
+
+  const handleDownloadStickers = () => {
+    try {
+      const count = downloadOrderStickersPDF(orders);
+      toast.success(`Generated 3-column A4 sticker sheet for ${count} order(s).`);
+    } catch (err) {
+      toast.warning(err.message || 'No printable orders available.');
+    }
+  };
+
+  const handleDownloadCakeCount = () => {
+    try {
+      const { totalCount } = downloadCakeCountPDF(orders, cakes);
+      toast.success(`Downloaded Cake Count PDF (Total Count: ${totalCount} cakes).`);
+    } catch (err) {
+      toast.error('Failed to generate cake count PDF: ' + err.message);
+    }
   };
 
   const isLoading = loadingOrders && loadingCakes;
@@ -139,9 +170,31 @@ export default function AdminDashboard() {
             <button
               type="button"
               className={styles.exportBtn}
+              onClick={handleDownloadStickers}
+              disabled={orders.length === 0}
+              title="Download 3-column A4 packing stickers PDF"
+            >
+              <Tag size={16} />
+              <span>Stickers (PDF)</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.exportBtn}
+              onClick={handleDownloadCakeCount}
+              disabled={orders.length === 0 && cakes.length === 0}
+              title="Download Excel-style Cake Count PDF with Total Count"
+            >
+              <FileSpreadsheet size={16} />
+              <span>Cake Count (PDF)</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.exportBtn}
               onClick={handleExportCSV}
               disabled={orders.length === 0}
-              title="Download all orders in CSV format"
+              title="Download all orders in CSV format (cake columns)"
             >
               <FileDown size={16} />
               <span>Export CSV</span>
