@@ -8,7 +8,45 @@ service cloud.firestore {
 
     function isAdmin() {
       return isAuthenticated() &&
+        request.auth.token.email != null &&
         request.auth.token.email.lower() == 'stmarysyouthassociationkundara@gmail.com';
+    }
+
+    function isValidCounterCollection() {
+      return resource.data.status == 'active' &&
+        resource.data.get('isDeactivated', false) != true &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'isDeactivated',
+          'counterNumber',
+          'counterName',
+          'paymentMode',
+          'remarks',
+          'collectedAt',
+          'updatedAt'
+        ]) &&
+        request.resource.data.status == 'completed' &&
+        request.resource.data.isDeactivated == false &&
+        request.resource.data.counterNumber in [1, 2, 3, 4] &&
+        request.resource.data.counterName == ('Counter ' + string(request.resource.data.counterNumber)) &&
+        request.resource.data.paymentMode in ['gpay', 'cash'] &&
+        request.resource.data.remarks is string &&
+        request.resource.data.remarks.size() <= 500;
+    }
+
+    function isValidCounterRevoke() {
+      return resource.data.status == 'completed' &&
+        resource.data.get('isDeactivated', false) != true &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'isDeactivated',
+          'revokedAt',
+          'revokedByCounter',
+          'updatedAt'
+        ]) &&
+        request.resource.data.status == 'active' &&
+        request.resource.data.isDeactivated == false &&
+        request.resource.data.revokedByCounter in [1, 2, 3, 4];
     }
 
     match /cakes/{cakeId} {
@@ -41,23 +79,39 @@ service cloud.firestore {
                        request.resource.data.tokenNumber is number &&
                        request.resource.data.tokenNumber >= 1 &&
                        request.resource.data.status == 'active';
-      allow read: if isAdmin();
-      allow update, delete: if isAdmin();
+
+      // Readable by Admin and Delivery Counter devices (counters filter active/completed orders)
+      allow read: if true;
+
+      // Admin has full update control; Counters can only mark collected (GPay/Cash) or revoke
+      allow update: if isAdmin() || isValidCounterCollection() || isValidCounterRevoke();
+
+      // Only Admin can permanently delete orders
+      allow delete: if isAdmin();
     }
 
     match /settings/{settingId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if isAdmin() || (
+        settingId == 'tokenCounter' &&
+        request.resource.data.currentCount is number &&
+        request.resource.data.currentCount >= 1
+      );
       allow update: if isAdmin() || (
         settingId == 'tokenCounter' &&
-        request.resource.data.currentCount == resource.data.currentCount + 1
+        request.resource.data.currentCount is number &&
+        (
+          (resource.data.currentCount <= 0 && request.resource.data.currentCount == 2) ||
+          request.resource.data.currentCount == resource.data.currentCount + 1
+        )
       );
       allow delete: if isAdmin();
     }
 
     match /adminLogs/{logId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if request.resource.data.action is string &&
+                       request.resource.data.adminId is string;
       allow update, delete: if isAdmin();
     }
   }

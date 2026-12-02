@@ -56,13 +56,26 @@ export default function CounterPortal() {
   const toast = useToast();
 
   useEffect(() => {
-    const unsubscribe = subscribeToOrders((data) => {
-      setOrders(data);
+    if (!activeCounter) {
+      setOrders([]);
       setLoadingOrders(false);
-    });
+      return undefined;
+    }
+
+    setLoadingOrders(true);
+    const unsubscribe = subscribeToOrders(
+      (data) => {
+        setOrders(data);
+        setLoadingOrders(false);
+      },
+      {},
+      (err) => {
+        toast.error('Unable to load orders: ' + (err?.message || 'Permission error. Check Firestore rules.'));
+      }
+    );
 
     return () => unsubscribe();
-  }, []);
+  }, [activeCounter, toast]);
 
   // Login Handler
   const handleLogin = (e) => {
@@ -86,13 +99,6 @@ export default function CounterPortal() {
     setPasswordInput('');
     setLoginError('');
     toast.info('Logged out from counter portal.');
-  };
-
-  // Switch to another counter
-  const handleSwitchCounter = (newCounterNum) => {
-    sessionStorage.setItem(STORAGE_KEY, String(newCounterNum));
-    setActiveCounter(newCounterNum);
-    toast.info(`Switched active station to Counter ${newCounterNum}`);
   };
 
   // Orders Filtered & Sorted

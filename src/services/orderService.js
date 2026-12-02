@@ -164,14 +164,16 @@ export async function placeOrderWithAtomicToken({ customerName, mobileNumber, it
   };
 }
 
-export function subscribeToOrders(callback, filterOptions = {}) {
+export function subscribeToOrders(callback, filterOptions = {}, onError = null) {
+  let activeUnsub = () => {};
+
   try {
-    let q = query(
+    const q = query(
       collection(db, ORDERS_COLLECTION),
       orderBy('createdAt', 'desc')
     );
 
-    return onSnapshot(
+    activeUnsub = onSnapshot(
       q,
       (snapshot) => {
         let orders = snapshot.docs.map((docSnap) => ({
@@ -190,22 +192,29 @@ export function subscribeToOrders(callback, filterOptions = {}) {
         console.error('Error in subscribeToOrders:', error);
 
         const fallbackQuery = collection(db, ORDERS_COLLECTION);
-        return onSnapshot(fallbackQuery, (snap) => {
-          const list = snap.docs.map(d => ({ id: d.id, orderId: d.id, ...d.data() }));
+        activeUnsub = onSnapshot(fallbackQuery, (snap) => {
+          let list = snap.docs.map(d => ({ id: d.id, orderId: d.id, ...d.data() }));
           list.sort((a, b) => {
             const timeA = a.createdAt?.seconds || 0;
             const timeB = b.createdAt?.seconds || 0;
             return timeB - timeA;
           });
+          if (filterOptions.status && filterOptions.status !== 'all') {
+            list = list.filter((o) => (o.status || 'active').toLowerCase() === filterOptions.status.toLowerCase());
+          }
           callback(list);
         }, (err2) => {
           console.error('Orders fallback query error:', err2);
+          if (onError) onError(err2);
           callback([]);
         });
       }
     );
+
+    return () => activeUnsub();
   } catch (err) {
     console.error('Failed to subscribe to orders:', err);
+    if (onError) onError(err);
     callback([]);
     return () => {};
   }
@@ -297,8 +306,14 @@ export async function markOrderCollected({
   remarks = ''
 }) {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
-  const cNum = Number(counterNumber) || 1;
-  const pMode = (paymentMode || 'cash').toLowerCase();
+  const cNum = Number(counterNumber);
+  if (![1, 2, 3, 4].includes(cNum)) {
+    throw new Error('Invalid delivery counter number.');
+  }
+  const pMode = (paymentMode || '').toLowerCase();
+  if (!['gpay', 'cash'].includes(pMode)) {
+    throw new Error('Payment mode must be GPay or Cash.');
+  }
 
   const updateData = {
     status: 'completed',
@@ -306,7 +321,7 @@ export async function markOrderCollected({
     counterNumber: cNum,
     counterName: `Counter ${cNum}`,
     paymentMode: pMode,
-    remarks: (remarks || '').trim(),
+    remarks: (remarks || '').trim().slice(0, 500),
     collectedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
