@@ -471,12 +471,12 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
 }
 
-.cardPending {
+/* .cardPending {
   border-top: 3px solid #f59e0b;
-}
+} */
 
 .cardCompleted {
-  border-top: 3px solid #16a34a;
+  /* border-top: 3px solid #16a34a; */
   background-color: #fafbfb;
 }
 
@@ -659,7 +659,7 @@
   font-weight: 800;
   padding: 9px 16px;
   border-radius: var(--radius-md);
-  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+  /* box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25); */
   cursor: pointer;
   transition: all var(--transition-fast);
   white-space: nowrap;
