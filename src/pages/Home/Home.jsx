@@ -163,7 +163,7 @@ export default function Home() {
             St. Mary's Youth Association Kundara
           </p>
           <p className={styles.footerSub}>
-            All proceeds support parish charitable initiatives and youth ministry outreach.
+            All proceeds support charitable initiatives and youth association outreach.
           </p>
         </footer>
       </main>

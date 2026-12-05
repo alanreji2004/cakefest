@@ -151,7 +151,7 @@ export default function AdminDashboard() {
           <div>
             <h1 className={styles.welcomeTitle}>Dashboard Overview</h1>
             <p className={styles.welcomeSubtitle}>
-              Real-time monitoring of festival cake sales, token allocations, and customer orders.
+              Real-time monitoring of cake sales, token allocations, and customer orders.
             </p>
           </div>
 
@@ -218,7 +218,7 @@ export default function AdminDashboard() {
               {/* Total Revenue */}
               <div className={`${styles.statCard} ${styles.statPrimary}`}>
                 <div className={styles.statHeader}>
-                  <span className={styles.statLabel}>Total Festival Revenue</span>
+                  <span className={styles.statLabel}>Total Expected Revenue</span>
                   <div className={styles.statIconBadge}>
                     <IndianRupee size={18} />
                   </div>
@@ -308,7 +308,7 @@ export default function AdminDashboard() {
                   <div>
                     <h2 className={styles.counterSectionTitle}>Delivery Counter Collections</h2>
                     <p className={styles.counterSectionSub}>
-                      Live breakdown of collections, GPay, and cash across all 4 fulfillment stations.
+                      Live breakdown of collections, GPay, and cash across counters.
                     </p>
                   </div>
                 </div>
@@ -362,7 +362,7 @@ export default function AdminDashboard() {
             <FestivalCategoryManager cakes={cakes} />
 
             {/* Administrative Management Navigation Hub */}
-            <div className={styles.navCardsGrid}>
+            {/* <div className={styles.navCardsGrid}>
               <Link to="/admin/orders" className={styles.navActionCard}>
                 <div className={styles.navCardIcon}>
                   <ClipboardList size={22} />
@@ -410,7 +410,7 @@ export default function AdminDashboard() {
                   </p>
                 </div>
               </Link>
-            </div>
+            </div> */}
           </>
         )}
       </main>

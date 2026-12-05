@@ -166,7 +166,7 @@ export default function FestivalCategoryManager({ cakes = [] }) {
           <div>
             <h2 className={styles.cardTitle}>Festival Categories</h2>
             <p className={styles.cardSub}>
-              Manage product categories displayed in the storefront and cake catalogue.
+              Manage product categories.
             </p>
           </div>
         </div>
