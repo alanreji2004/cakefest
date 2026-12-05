@@ -293,6 +293,13 @@ export default function OrderEditModal({
           </div>
         </div>
 
+        {/* Counter Remarks (if collected with remarks) */}
+        {order.remarks && (
+          <div className={styles.counterRemarksBanner}>
+            <strong>Counter Remarks{order.counterNumber ? ` (Counter ${order.counterNumber})` : ''}:</strong> {order.remarks}
+          </div>
+        )}
+
         {/* Order Notes */}
         <div className={styles.formGroup}>
           <label className={styles.label}>Internal Notes / Pickup Details</label>

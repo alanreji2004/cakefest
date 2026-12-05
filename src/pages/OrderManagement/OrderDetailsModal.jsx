@@ -60,6 +60,18 @@ export default function OrderDetailsModal({ isOpen, onClose, order }) {
             <span className={styles.metaLabel}>Last Modified</span>
             <strong className={styles.metaVal}>{formatDateTime(order.updatedAt || order.createdAt)}</strong>
           </div>
+          {order.counterNumber && (
+            <div>
+              <span className={styles.metaLabel}>Fulfillment Counter</span>
+              <strong className={styles.metaVal}>Counter {order.counterNumber}</strong>
+            </div>
+          )}
+          {order.paymentMode && (
+            <div>
+              <span className={styles.metaLabel}>Payment Mode</span>
+              <strong className={styles.metaVal}>{order.paymentMode.toUpperCase()}</strong>
+            </div>
+          )}
         </div>
 
         {/* Items */}
@@ -91,6 +103,12 @@ export default function OrderDetailsModal({ isOpen, onClose, order }) {
         {order.notes && (
           <div className={styles.receiptNotes}>
             <strong>Customer Notes:</strong> {order.notes}
+          </div>
+        )}
+
+        {order.remarks && (
+          <div className={styles.counterRemarksBanner}>
+            <strong>Counter Remarks{order.counterNumber ? ` (Counter ${order.counterNumber})` : ''}:</strong> {order.remarks}
           </div>
         )}
 

@@ -454,6 +454,7 @@ export function exportOrdersToCSV(
     'Status',
     'Payment Mode',
     'Counter',
+    'Counter Remarks',
     'Order Date & Time',
     'Order ID',
   ];
@@ -479,6 +480,7 @@ export function exportOrdersToCSV(
       sanitizeCSVField(order.status || 'active'),
       sanitizeCSVField(order.paymentMode ? order.paymentMode.toUpperCase() : ''),
       sanitizeCSVField(order.counterNumber ? `Counter ${order.counterNumber}` : ''),
+      sanitizeCSVField(order.remarks || ''),
       sanitizeCSVField(dateFormatted),
       sanitizeCSVField(order.id || order.orderId || ''),
     ].join(',');

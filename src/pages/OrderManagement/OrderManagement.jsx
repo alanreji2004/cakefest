@@ -86,12 +86,14 @@ export default function OrderManagement() {
         const tokenRaw = String(o.tokenNumber ?? '').toLowerCase();
         const name = (o.customerName || '').toLowerCase();
         const mobile = (o.mobileNumber || '').toLowerCase();
+        const remarks = (o.remarks || '').toLowerCase();
 
         return (
           tokenFormatted.includes(q) ||
           tokenRaw.includes(q) ||
           name.includes(q) ||
-          mobile.includes(q)
+          mobile.includes(q) ||
+          remarks.includes(q)
         );
       });
     }
@@ -215,7 +217,7 @@ export default function OrderManagement() {
             <Search size={18} className={styles.searchIcon} />
             <input
               type="text"
-              placeholder="Search by Token (e.g. #001, 1), Name, or Mobile Number..."
+              placeholder="Search by Token (e.g. #001, 1), Name, Mobile, or Remarks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={styles.searchInput}
@@ -320,6 +322,7 @@ export default function OrderManagement() {
                     <th>Grand Total</th>
                     <th>Timestamp</th>
                     <th>Status</th>
+                    <th>Counter Remarks</th>
                     <th style={{ textAlign: 'right' }}>Actions</th>
                   </tr>
                 </thead>
@@ -389,7 +392,7 @@ export default function OrderManagement() {
                           {(order.status || '').toLowerCase() === 'completed' ? (
                             <span
                               className={styles.completedReadonlyBadge}
-                              title={`Marked collected via Counter Portal${order.counterNumber ? ` (Counter ${order.counterNumber})` : ''}`}
+                              title={`Marked collected via Counter Portal${order.counterNumber ? ` (Counter ${order.counterNumber})` : ''}${order.paymentMode ? ` • ${order.paymentMode.toUpperCase()}` : ''}`}
                             >
                               <CheckCircle2 size={13} />
                               <span>
@@ -405,6 +408,17 @@ export default function OrderManagement() {
                               <option value="active">Active</option>
                               <option value="cancelled">Cancelled</option>
                             </select>
+                          )}
+                        </td>
+
+                        {/* Counter Remarks */}
+                        <td>
+                          {order.remarks ? (
+                            <span className={styles.remarksBadgeText} title={order.remarks}>
+                              {order.remarks}
+                            </span>
+                          ) : (
+                            <span className={styles.remarksEmpty}>—</span>
                           )}
                         </td>
 
