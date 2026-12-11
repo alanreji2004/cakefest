@@ -217,13 +217,57 @@ export function downloadReceiptImage(blobOrFile, fileName) {
 }
 
 /**
- * Checks whether the current browser supports sharing image files via the Web Share API.
+ * Copies the generated PNG receipt blob to the system clipboard when supported,
+ * allowing instant paste (Ctrl+V) into WhatsApp Web / Desktop chats.
+ */
+export async function copyReceiptImageToClipboard(blob) {
+  if (
+    typeof navigator === 'undefined' ||
+    !navigator.clipboard?.write ||
+    typeof ClipboardItem === 'undefined'
+  ) {
+    return false;
+  }
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Synchronous check to determine whether this device/browser should invoke the native
+ * Web Share API with image files (mobile browsers) vs opening wa.me directly (desktop).
+ */
+export function canShareReceiptFileSync() {
+  if (typeof navigator === 'undefined' || typeof File === 'undefined') return false;
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+    return false;
+  }
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  if (!isMobile) return false;
+  try {
+    return Boolean(
+      navigator.canShare({
+        files: [new File([''], 'receipt.png', { type: 'image/png' })],
+      })
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks whether the current browser supports sharing the generated image file via Web Share API.
  */
 export function canShareReceiptFile(file) {
   if (typeof navigator === 'undefined') return false;
   if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
     return false;
   }
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  if (!isMobile) return false;
   try {
     return Boolean(navigator.canShare({ files: [file] }));
   } catch {
@@ -232,28 +276,78 @@ export function canShareReceiptFile(file) {
 }
 
 /**
- * Prepares the receipt PNG + WhatsApp caption and invokes Web Share API or graceful fallback.
- * When targetPhone is provided (Admin flow), validates and normalizes the phone number first.
+ * Opens a pre-reserved browser window (created synchronously in a click handler to avoid popup blockers)
+ * or falls back to window.open(url).
+ */
+function openTargetWhatsAppWindow(url, reservedWindow = null) {
+  if (reservedWindow && !reservedWindow.closed) {
+    try {
+      reservedWindow.opener = null;
+      reservedWindow.location.replace(url);
+      return true;
+    } catch {
+      // Fall through to window.open
+    }
+  }
+  const opened = window.open(url, '_blank', 'noopener,noreferrer');
+  return Boolean(opened);
+}
+
+/**
+ * Safely closes an unused pre-reserved popup window if sharing fails or is aborted.
+ */
+export function closeReservedWindow(reservedWindow) {
+  if (reservedWindow && !reservedWindow.closed) {
+    try {
+      reservedWindow.close();
+    } catch {
+      // Ignore close errors
+    }
+  }
+}
+
+/**
+ * Prepares the receipt PNG + WhatsApp caption and invokes Web Share API (mobile) or
+ * downloads/copies the image and opens https://wa.me/<phone>?text=<caption> directly.
+ *
+ * When requireValidPhone is true (Admin flow), missing or invalid phone returns status 'invalid_phone'.
+ * When requireValidPhone is false (Customer flow), valid phone is still used in wa.me/<phone>,
+ * or falls back to wa.me/?text= if absent/invalid.
  */
 export async function shareOrderViaWhatsApp({
   element,
   order,
   tokenNumber,
   targetPhone = null,
+  requireValidPhone = true,
+  reservedWindow = null,
 }) {
   let phoneResult = null;
   if (targetPhone !== null) {
-    phoneResult = normalizeWhatsAppPhone(targetPhone);
-    if (!phoneResult.isValid) {
-      return {
-        status: 'invalid_phone',
-        error: phoneResult.error,
-      };
+    const check = normalizeWhatsAppPhone(targetPhone);
+    if (!check.isValid) {
+      if (requireValidPhone) {
+        closeReservedWindow(reservedWindow);
+        return {
+          status: 'invalid_phone',
+          error: check.error,
+        };
+      }
+    } else {
+      phoneResult = check;
     }
   }
 
   const resolvedToken = tokenNumber !== undefined ? tokenNumber : order?.tokenNumber;
-  const { blob, file, fileName } = await generateReceiptImageFile(element, resolvedToken);
+  let generated;
+  try {
+    generated = await generateReceiptImageFile(element, resolvedToken);
+  } catch (err) {
+    closeReservedWindow(reservedWindow);
+    throw err;
+  }
+
+  const { blob, file, fileName } = generated;
   const caption = buildWhatsAppCaption(order, resolvedToken);
   const whatsappUrl = buildWhatsAppUrl({
     phone: phoneResult ? phoneResult.waNumber : '',
@@ -267,6 +361,7 @@ export async function shareOrderViaWhatsApp({
         title: `Cake Fest 2026 Receipt - ${formatTokenNumber(resolvedToken)}`,
         text: caption,
       });
+      closeReservedWindow(reservedWindow);
 
       return {
         status: 'shared',
@@ -279,6 +374,7 @@ export async function shareOrderViaWhatsApp({
       };
     } catch (err) {
       if (err?.name === 'AbortError') {
+        closeReservedWindow(reservedWindow);
         return {
           status: 'cancelled',
           file,
@@ -289,16 +385,18 @@ export async function shareOrderViaWhatsApp({
           phone: phoneResult?.e164 || '',
         };
       }
-      // Non-abort share error falls through to download + WhatsApp URL fallback
+      // Non-abort share error falls through to download + wa.me URL fallback
     }
   }
 
   downloadReceiptImage(blob, fileName);
-  const openedWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  const copiedToClipboard = await copyReceiptImageToClipboard(blob);
+  const opened = openTargetWhatsAppWindow(whatsappUrl, reservedWindow);
 
   return {
     status: 'fallback',
-    popupBlocked: !openedWindow,
+    popupBlocked: !opened,
+    copiedToClipboard,
     file,
     blob,
     fileName,

@@ -37,7 +37,9 @@ import {
 import {
   normalizeWhatsAppPhone,
   shareOrderViaWhatsApp,
-  downloadReceiptImage
+  downloadReceiptImage,
+  canShareReceiptFileSync,
+  closeReservedWindow
 } from '../../utils/whatsappShare';
 import { useToast } from '../../context/ToastContext';
 import styles from './OrderManagement.module.css';
@@ -61,6 +63,7 @@ export default function OrderManagement() {
   const [sharingOrderId, setSharingOrderId] = useState(null);
   const [shareNotice, setShareNotice] = useState(null);
   const hiddenReceiptRef = useRef(null);
+  const pendingPopupRef = useRef(null);
 
   const toast = useToast();
 
@@ -102,7 +105,10 @@ export default function OrderManagement() {
           order: targetOrder,
           tokenNumber: targetOrder.tokenNumber,
           targetPhone: rawPhone,
+          requireValidPhone: true,
+          reservedWindow: pendingPopupRef.current,
         });
+        pendingPopupRef.current = null;
 
         if (isCancelled) return;
 
@@ -135,13 +141,18 @@ export default function OrderManagement() {
             blob: result.blob,
             whatsappUrl: result.whatsappUrl,
             popupBlocked: result.popupBlocked,
+            copiedToClipboard: result.copiedToClipboard,
           });
           toast.info(
-            `Receipt image for ${tokenFormatted} downloaded. Attach it manually in ${targetOrder.customerName}'s WhatsApp chat.`,
+            result.copiedToClipboard
+              ? `Receipt image for ${tokenFormatted} downloaded & copied to clipboard. Paste or attach it in ${targetOrder.customerName}'s WhatsApp chat.`
+              : `Receipt image for ${tokenFormatted} downloaded. Attach it manually in ${targetOrder.customerName}'s WhatsApp chat.`,
             6000
           );
         }
       } catch (err) {
+        closeReservedWindow(pendingPopupRef.current);
+        pendingPopupRef.current = null;
         if (!isCancelled) {
           console.error('Admin WhatsApp share error:', err);
           toast.error(
@@ -149,6 +160,8 @@ export default function OrderManagement() {
           );
         }
       } finally {
+        closeReservedWindow(pendingPopupRef.current);
+        pendingPopupRef.current = null;
         if (!isCancelled) {
           setSharingOrder(null);
           setSharingOrderId(null);
@@ -160,6 +173,8 @@ export default function OrderManagement() {
 
     return () => {
       isCancelled = true;
+      closeReservedWindow(pendingPopupRef.current);
+      pendingPopupRef.current = null;
     };
   }, [sharingOrder, toast]);
 
@@ -176,6 +191,11 @@ export default function OrderManagement() {
       );
       return;
     }
+
+    // Reserve tab synchronously on click so desktop wa.me/<phone> never gets popup-blocked
+    pendingPopupRef.current = canShareReceiptFileSync()
+      ? null
+      : window.open('about:blank', '_blank');
 
     setShareNotice(null);
     setSharingOrderId(orderId);
@@ -406,9 +426,11 @@ export default function OrderManagement() {
                   <span>
                     Receipt image <strong>{shareNotice.fileName}</strong> for{' '}
                     <strong>{shareNotice.tokenFormatted}</strong> ({shareNotice.customerName},{' '}
-                    {shareNotice.phone}) has been downloaded. Direct image sharing is not
-                    supported in this browser — open the customer's WhatsApp chat and attach the
-                    downloaded receipt manually.
+                    {shareNotice.phone}) has been downloaded
+                    {shareNotice.copiedToClipboard ? ' and copied to clipboard' : ''}. WhatsApp{' '}
+                    <code>wa.me</code> links only prefill text, so please{' '}
+                    {shareNotice.copiedToClipboard ? 'paste (Ctrl+V) or ' : ''}attach the
+                    downloaded receipt image manually in the opened chat.
                   </span>
                 ) : (
                   <span>
