@@ -95,7 +95,7 @@ export default function AdminLogin() {
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.formGroup}>
-            <label htmlFor="adminEmail" className={styles.label}>
+            {/* <label htmlFor="adminEmail" className={styles.label}>
               Authorized Administrator Email
             </label>
             <div className={styles.inputWrapper}>
@@ -109,9 +109,9 @@ export default function AdminLogin() {
                 readOnly
                 title="Admin email is locked to authorized association address"
               />
-            </div>
+            </div> */}
             <span className={styles.helperText}>
-              Locked to official parish address: <strong>{adminEmail}</strong>
+              <strong>{adminEmail}</strong>
             </span>
           </div>
 
@@ -156,7 +156,7 @@ export default function AdminLogin() {
           </button>
         </form>
 
-        {/* First time setup helper toggle */}
+        {/* First time setup helper toggle
         <div className={styles.setupToggleBox}>
           <button
             type="button"
@@ -170,13 +170,7 @@ export default function AdminLogin() {
               ? '← Switch back to standard Admin Login'
               : '⚡ First-time deployment? Initialize your admin account here'}
           </button>
-        </div>
-
-        <div className={styles.footerNote}>
-          <p>
-            Secure Firebase Authentication • Protected by server security rules
-          </p>
-        </div>
+        </div> */}
       </div>
     </div>
   );

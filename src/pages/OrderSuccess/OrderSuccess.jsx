@@ -65,12 +65,12 @@ export default function OrderSuccess() {
           </div>
 
           <div className={styles.tokenBox}>
-            <span className={styles.tokenLabel}>TOKEN NUMBER</span>
+            <span className={styles.tokenLabel}>ORDER NUMBER</span>
             <div className={styles.tokenNumberWrapper}>
               <span className={styles.tokenBadge}>{formattedToken}</span>
             </div>
             <span className={styles.tokenNote}>
-              Please present this token number at the festival pickup counter.
+              Please present this number at the pickup counter.
             </span>
           </div>
 
@@ -127,15 +127,8 @@ export default function OrderSuccess() {
           </div>
 
           <div className={styles.pickupBox}>
-            <div className={styles.pickupHeader}>
-              <MapPin size={16} className={styles.pickupIcon} />
-              <span>Festival Pickup Location</span>
-            </div>
-            <p className={styles.pickupAddress}>
-              St. Mary's Youth Association Hall, Kundara, Kollam, Kerala.
-            </p>
             <p className={styles.pickupNote}>
-              Kindly make payment via UPI or Cash at the counter upon collecting your freshly baked cakes.
+              Kindly make payment via UPI or Cash at the counter upon collecting your cakes.
             </p>
           </div>
         </div>
