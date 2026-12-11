@@ -15,6 +15,7 @@ import AdminLogin from './pages/AdminLogin/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
 import CakeManagement from './pages/CakeManagement/CakeManagement';
 import OrderManagement from './pages/OrderManagement/OrderManagement';
+import SendMessage from './pages/SendMessage/SendMessage';
 import DangerZone from './pages/DangerZone/DangerZone';
 import CounterPortal from './pages/CounterPortal/CounterPortal';
 
@@ -63,6 +64,18 @@ function AppContent() {
               <OrderManagement />
             </ProtectedRoute>
           }
+        />
+        <Route
+          path="/admin/send-message"
+          element={
+            <ProtectedRoute>
+              <SendMessage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/send-message"
+          element={<Navigate to="/admin/send-message" replace />}
         />
         <Route
           path="/admin/danger-zone"

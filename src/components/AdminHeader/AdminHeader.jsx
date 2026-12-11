@@ -8,7 +8,8 @@ import {
   LogOut,
   ExternalLink,
   Menu,
-  X
+  X,
+  MessageSquare
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -84,6 +85,15 @@ export default function AdminHeader() {
           >
             <ShoppingBag size={18} />
             <span>Orders</span>
+          </NavLink>
+
+          <NavLink
+            to="/admin/send-message"
+            className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+            onClick={closeMenu}
+          >
+            <MessageSquare size={18} />
+            <span>Send Message</span>
           </NavLink>
 
           <NavLink

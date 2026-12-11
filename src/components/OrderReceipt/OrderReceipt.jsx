@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { formatCurrency } from '../../utils/currency';
 import { formatTokenNumber } from '../../utils/tokenFormatter';
@@ -6,10 +6,10 @@ import { formatDateTime } from '../../utils/exportUtils';
 import styles from './OrderReceipt.module.css';
 
 /**
- * Printable and image-capturable Cake Fest order receipt card.
+ * Printable Cake Fest order receipt card.
  * Preserves the exact layout, typography, spacing, and information of the original receipt.
  */
-const OrderReceipt = forwardRef(function OrderReceipt({ order, tokenNumber, id, printView = false }, ref) {
+export default function OrderReceipt({ order, tokenNumber, id }) {
   if (!order) return null;
 
   const formattedToken = formatTokenNumber(tokenNumber !== undefined ? tokenNumber : order.tokenNumber);
@@ -20,11 +20,7 @@ const OrderReceipt = forwardRef(function OrderReceipt({ order, tokenNumber, id, 
       : (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
   return (
-    <div
-      ref={ref}
-      className={`${styles.receiptCard} ${printView ? styles.printReceipt : ''}`}
-      id={id}
-    >
+    <div className={styles.receiptCard} id={id}>
       {/* Top Banner */}
       <div className={styles.topStatus}>
         <div className={styles.checkBadge}>
@@ -103,6 +99,4 @@ const OrderReceipt = forwardRef(function OrderReceipt({ order, tokenNumber, id, 
       </div>
     </div>
   );
-});
-
-export default OrderReceipt;
+}
