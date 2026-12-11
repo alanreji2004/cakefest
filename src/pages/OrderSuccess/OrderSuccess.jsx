@@ -1,16 +1,22 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, Printer, Home, MapPin } from 'lucide-react';
-import { formatCurrency } from '../../utils/currency';
-import { formatTokenNumber } from '../../utils/tokenFormatter';
-import { formatDateTime } from '../../utils/exportUtils';
+import { CheckCircle2, Printer, Home, Loader2, Download, ExternalLink, Info } from 'lucide-react';
+import OrderReceipt from '../../components/OrderReceipt/OrderReceipt';
+import WhatsAppIcon from '../../components/Icons/WhatsAppIcon';
+import { useToast } from '../../context/ToastContext';
+import { shareOrderViaWhatsApp, downloadReceiptImage } from '../../utils/whatsappShare';
 import styles from './OrderSuccess.module.css';
 
 export default function OrderSuccess() {
   const location = useLocation();
   const order = location.state?.order;
   const tokenNumber = location.state?.tokenNumber;
+  const printReceiptRef = useRef(null);
+  const toast = useToast();
+
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareFallback, setShareFallback] = useState(null);
 
   useEffect(() => {
     try {
@@ -43,94 +49,65 @@ export default function OrderSuccess() {
     );
   }
 
-  const formattedToken = formatTokenNumber(tokenNumber !== undefined ? tokenNumber : order.tokenNumber);
-  const orderDate = formatDateTime(order.createdAt);
-
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleShareWhatsApp = async () => {
+    if (isSharing || !printReceiptRef.current) return;
+
+    setIsSharing(true);
+    setShareFallback(null);
+
+    try {
+      const result = await shareOrderViaWhatsApp({
+        element: printReceiptRef.current,
+        order,
+        tokenNumber,
+      });
+
+      if (result.status === 'shared') {
+        toast.info('Share sheet opened with your receipt image and WhatsApp message.');
+      } else if (result.status === 'cancelled') {
+        toast.info('WhatsApp sharing was cancelled.');
+      } else if (result.status === 'fallback') {
+        setShareFallback({
+          fileName: result.fileName,
+          blob: result.blob,
+          whatsappUrl: result.whatsappUrl,
+          popupBlocked: result.popupBlocked,
+        });
+        toast.info(
+          'Receipt image downloaded. Please attach the downloaded receipt image manually in WhatsApp.',
+          6000
+        );
+      }
+    } catch (err) {
+      console.error('WhatsApp receipt share error:', err);
+      toast.error(err?.message || 'Unable to prepare receipt image for WhatsApp sharing.');
+    } finally {
+      setIsSharing(false);
+    }
   };
 
   return (
     <div className={styles.page}>
       <div className={`container ${styles.container}`}>
-        {/* Success Card */}
-        <div className={styles.receiptCard} id="printable-receipt">
-          {/* Top Banner */}
-          <div className={styles.topStatus}>
-            <div className={styles.checkBadge}>
-              <CheckCircle2 size={28} />
-            </div>
-            <span className={styles.confirmationHeader}>YOUR ORDER IS CONFIRMED</span>
-            <p className={styles.orgHeader}>St. Mary's Youth Association Kundara</p>
-          </div>
+        {/* Success Card (Printable Receipt) */}
+        <OrderReceipt
+          order={order}
+          tokenNumber={tokenNumber}
+          id="printable-receipt"
+        />
 
-          <div className={styles.tokenBox}>
-            <span className={styles.tokenLabel}>ORDER NUMBER</span>
-            <div className={styles.tokenNumberWrapper}>
-              <span className={styles.tokenBadge}>{formattedToken}</span>
-            </div>
-            <span className={styles.tokenNote}>
-              Please present this number at the pickup counter.
-            </span>
-          </div>
-
-          {/* Customer & Order Summary Details */}
-          <div className={styles.detailsGrid}>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Customer Name</span>
-              <strong className={styles.detailValue}>{order.customerName}</strong>
-            </div>
-
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Mobile Number</span>
-              <strong className={styles.detailValue}>{order.mobileNumber}</strong>
-            </div>
-
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Order Date & Time</span>
-              <strong className={styles.detailValue}>{orderDate}</strong>
-            </div>
-
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Total Items</span>
-              <strong className={styles.detailValue}>{order.totalItems} Cake{order.totalItems > 1 ? 's' : ''}</strong>
-            </div>
-          </div>
-
-          <div className={styles.itemsSection}>
-            <h3 className={styles.itemsTitle}>Ordered Cakes</h3>
-            <div className={styles.itemsTable}>
-              {order.items?.map((item, idx) => (
-                <div key={idx} className={styles.itemRow}>
-                  <div className={styles.itemNameCol}>
-                    <span className={styles.itemNameText}>
-                      {item.cakeNameSnapshot || item.name}
-                    </span>
-                    <span className={styles.itemWeightText}>
-                      {item.weightSnapshot || item.weight}{item.weightUnitSnapshot || item.weightUnit || 'g'}
-                    </span>
-                  </div>
-                  <div className={styles.itemQtyCol}>
-                    Qty: {item.quantity}
-                  </div>
-                  <div className={styles.itemSubtotalCol}>
-                    {formatCurrency(item.subtotal || (item.priceSnapshot || item.price) * item.quantity)}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className={styles.totalRow}>
-              <span className={styles.totalLabel}>Total Amount:</span>
-              <span className={styles.totalAmount}>{formatCurrency(order.totalAmount, true)}</span>
-            </div>
-          </div>
-
-          <div className={styles.pickupBox}>
-            <p className={styles.pickupNote}>
-              Kindly make payment via UPI or Cash at the counter upon collecting your cakes.
-            </p>
-          </div>
+        {/* Off-screen Print-Layout Receipt used for WhatsApp image generation */}
+        <div className={styles.printCaptureHost} aria-hidden="true">
+          <OrderReceipt
+            ref={printReceiptRef}
+            order={order}
+            tokenNumber={tokenNumber}
+            printView
+          />
         </div>
 
         {/* Action Buttons (Hidden when printing) */}
@@ -145,11 +122,64 @@ export default function OrderSuccess() {
             <span>Print Receipt</span>
           </button>
 
+          <button
+            type="button"
+            className={styles.whatsappBtn}
+            onClick={handleShareWhatsApp}
+            disabled={isSharing}
+            title="Share order receipt image and greeting on WhatsApp"
+          >
+            {isSharing ? (
+              <>
+                <Loader2 size={16} className={styles.spinIcon} />
+                <span>Preparing Receipt...</span>
+              </>
+            ) : (
+              <>
+                <WhatsAppIcon size={16} />
+                <span>Share on WhatsApp</span>
+              </>
+            )}
+          </button>
+
           <Link to="/" className={styles.homeBtn}>
             <Home size={16} />
             <span>Return to Homepage</span>
           </Link>
         </div>
+
+        {/* Fallback notice when browser doesn't support native file sharing (Hidden when printing) */}
+        {shareFallback && (
+          <div className={styles.shareFeedbackBox} role="status">
+            <div className={styles.shareFeedbackHeader}>
+              <Info size={16} className={styles.shareFeedbackIcon} />
+              <span>
+                Receipt image (<strong>{shareFallback.fileName}</strong>) has been downloaded.
+                Direct image sharing is not supported in this browser, so please attach the
+                downloaded receipt image manually in WhatsApp.
+              </span>
+            </div>
+            <div className={styles.shareFeedbackActions}>
+              <a
+                href={shareFallback.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.fallbackWhatsappLink}
+              >
+                <ExternalLink size={14} />
+                <span>Open WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                className={styles.fallbackDownloadBtn}
+                onClick={() => downloadReceiptImage(shareFallback.blob, shareFallback.fileName)}
+              >
+                <Download size={14} />
+                <span>Download Receipt Again</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

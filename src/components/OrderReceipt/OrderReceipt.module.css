@@ -1,0 +1,304 @@
+.receiptCard {
+  background-color: #ffffff;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-card);
+  box-shadow: var(--shadow-md);
+  padding: clamp(20px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+
+.checkBadge {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.confirmationHeader {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--color-success);
+  text-transform: uppercase;
+}
+
+.orgHeader {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+/* Token Box */
+.tokenBox {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px dashed #f59e0b;
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tokenLabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #92400e;
+  text-transform: uppercase;
+}
+
+.tokenNumberWrapper {
+  margin: 2px 0;
+}
+
+.tokenBadge {
+  font-size: clamp(2.4rem, 6vw, 3.2rem);
+  font-weight: 900;
+  color: #78350f;
+  letter-spacing: 0.04em;
+  font-family: var(--font-heading);
+  line-height: 1;
+}
+
+.tokenNote {
+  font-size: 0.78rem;
+  color: #92400e;
+  font-weight: 500;
+  max-width: 320px;
+}
+
+/* Details Grid */
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 14px;
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailLabel {
+  font-size: 0.72rem;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.detailValue {
+  font-size: 0.88rem;
+  color: var(--color-text-main);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* Items Breakdown */
+.itemsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.itemsTitle {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  margin: 0;
+}
+
+.itemsTable {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.itemNameCol {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.itemNameText {
+  font-weight: 600;
+  color: var(--color-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itemWeightText {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.itemQtyCol {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.itemSubtotalCol {
+  font-weight: 700;
+  color: var(--color-text-main);
+  flex-shrink: 0;
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.totalLabel {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.totalAmount {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+/* Pickup Box */
+.pickupBox {
+  background-color: #fffdfa;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pickupNote {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Print Optimization */
+@media print {
+  .receiptCard {
+    box-shadow: none !important;
+    border: 1px solid #cccccc !important;
+    padding: 16px !important;
+  }
+}
+
+/* Mobile Responsiveness (320px - 640px) */
+@media (max-width: 640px) {
+  .receiptCard {
+    padding: 18px 16px;
+    border-radius: var(--radius-lg);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .detailsGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .itemRow {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px;
+  }
+
+  .itemNameCol {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .itemNameText {
+    white-space: normal;
+  }
+
+  .itemQtyCol {
+    margin: 0;
+  }
+}
+
+/* Dedicated Print-Layout Capture Mode (independent of current screen/viewport width) */
+.printReceipt {
+  width: 560px;
+  max-width: 560px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #cccccc;
+  box-shadow: none;
+  background-color: #ffffff;
+  gap: 18px;
+}
+
+.printReceipt .tokenBadge {
+  font-size: 3rem;
+}
+
+.printReceipt .detailsGrid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.printReceipt .itemRow {
+  flex-wrap: nowrap;
+  padding: 8px 10px;
+}
+
+.printReceipt .itemNameCol {
+  flex: 1;
+  flex-wrap: nowrap;
+}
+
+.printReceipt .itemNameText {
+  white-space: normal;
+  overflow: visible;
+}
+
+.printReceipt .itemQtyCol {
+  margin: 0 10px;
+}

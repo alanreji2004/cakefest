@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Search,
   FileDown,
@@ -10,11 +10,18 @@ import {
   AlertCircle,
   CheckCircle2,
   Tag,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Loader2,
+  Download,
+  ExternalLink,
+  Info,
+  X
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import OrderEditModal from './OrderEditModal';
 import OrderDetailsModal from './OrderDetailsModal';
+import OrderReceipt from '../../components/OrderReceipt/OrderReceipt';
+import WhatsAppIcon from '../../components/Icons/WhatsAppIcon';
 import Modal from '../../components/Modal/Modal';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
 import { subscribeToOrders, updateOrderStatus, deleteOrder } from '../../services/orderService';
@@ -27,6 +34,11 @@ import {
   downloadOrderStickersPDF,
   downloadCakeCountPDF
 } from '../../utils/exportUtils';
+import {
+  normalizeWhatsAppPhone,
+  shareOrderViaWhatsApp,
+  downloadReceiptImage
+} from '../../utils/whatsappShare';
 import { useToast } from '../../context/ToastContext';
 import styles from './OrderManagement.module.css';
 
@@ -45,6 +57,11 @@ export default function OrderManagement() {
   const [deletingOrder, setDeletingOrder] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [sharingOrder, setSharingOrder] = useState(null);
+  const [sharingOrderId, setSharingOrderId] = useState(null);
+  const [shareNotice, setShareNotice] = useState(null);
+  const hiddenReceiptRef = useRef(null);
+
   const toast = useToast();
 
   useEffect(() => {
@@ -62,6 +79,108 @@ export default function OrderManagement() {
       unsubCakes();
     };
   }, []);
+
+  useEffect(() => {
+    if (!sharingOrder) return undefined;
+
+    let isCancelled = false;
+    const targetOrder = sharingOrder;
+
+    const executeShare = async () => {
+      try {
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        );
+
+        if (isCancelled || !hiddenReceiptRef.current) return;
+
+        const rawPhone =
+          targetOrder.mobileNumber || targetOrder.phone || targetOrder.mobile || '';
+
+        const result = await shareOrderViaWhatsApp({
+          element: hiddenReceiptRef.current,
+          order: targetOrder,
+          tokenNumber: targetOrder.tokenNumber,
+          targetPhone: rawPhone,
+        });
+
+        if (isCancelled) return;
+
+        const tokenFormatted = formatTokenNumber(targetOrder.tokenNumber);
+
+        if (result.status === 'invalid_phone') {
+          toast.error(`Cannot share ${tokenFormatted}: ${result.error}`);
+        } else if (result.status === 'shared') {
+          setShareNotice({
+            mode: 'shared',
+            tokenFormatted,
+            customerName: targetOrder.customerName,
+            phone: result.phone,
+            fileName: result.fileName,
+            blob: result.blob,
+            whatsappUrl: result.whatsappUrl,
+          });
+          toast.info(
+            `Share sheet opened for ${tokenFormatted} (${targetOrder.customerName}).`
+          );
+        } else if (result.status === 'cancelled') {
+          toast.info(`WhatsApp sharing cancelled for ${tokenFormatted}.`);
+        } else if (result.status === 'fallback') {
+          setShareNotice({
+            mode: 'fallback',
+            tokenFormatted,
+            customerName: targetOrder.customerName,
+            phone: result.phone,
+            fileName: result.fileName,
+            blob: result.blob,
+            whatsappUrl: result.whatsappUrl,
+            popupBlocked: result.popupBlocked,
+          });
+          toast.info(
+            `Receipt image for ${tokenFormatted} downloaded. Attach it manually in ${targetOrder.customerName}'s WhatsApp chat.`,
+            6000
+          );
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          console.error('Admin WhatsApp share error:', err);
+          toast.error(
+            err?.message || 'Failed to prepare receipt image for WhatsApp sharing.'
+          );
+        }
+      } finally {
+        if (!isCancelled) {
+          setSharingOrder(null);
+          setSharingOrderId(null);
+        }
+      }
+    };
+
+    executeShare();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [sharingOrder, toast]);
+
+  const handleShareOrderWhatsApp = (order) => {
+    if (sharingOrderId) return;
+
+    const orderId = order.id || order.orderId;
+    const rawPhone = order.mobileNumber || order.phone || order.mobile || '';
+    const phoneCheck = normalizeWhatsAppPhone(rawPhone);
+
+    if (!phoneCheck.isValid) {
+      toast.error(
+        `Cannot share ${formatTokenNumber(order.tokenNumber)}: ${phoneCheck.error}`
+      );
+      return;
+    }
+
+    setShareNotice(null);
+    setSharingOrderId(orderId);
+    setSharingOrder(order);
+  };
 
   const filteredOrders = useMemo(() => {
     let result = [...orders];
@@ -278,6 +397,59 @@ export default function OrderManagement() {
         </div>
 
         {/* Orders Table */}
+        {shareNotice && (
+          <div className={styles.shareNoticeBanner} role="status">
+            <div className={styles.shareNoticeContent}>
+              <Info size={16} className={styles.shareNoticeIcon} />
+              <div className={styles.shareNoticeText}>
+                {shareNotice.mode === 'fallback' ? (
+                  <span>
+                    Receipt image <strong>{shareNotice.fileName}</strong> for{' '}
+                    <strong>{shareNotice.tokenFormatted}</strong> ({shareNotice.customerName},{' '}
+                    {shareNotice.phone}) has been downloaded. Direct image sharing is not
+                    supported in this browser — open the customer's WhatsApp chat and attach the
+                    downloaded receipt manually.
+                  </span>
+                ) : (
+                  <span>
+                    Share sheet opened for <strong>{shareNotice.tokenFormatted}</strong> (
+                    {shareNotice.customerName}, {shareNotice.phone}). If your share sheet does
+                    not target the customer directly, you can download the receipt and open their
+                    WhatsApp chat below.
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className={styles.shareNoticeClose}
+                onClick={() => setShareNotice(null)}
+                aria-label="Dismiss WhatsApp share notice"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className={styles.shareNoticeActions}>
+              <a
+                href={shareNotice.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.shareNoticeWhatsappLink}
+              >
+                <ExternalLink size={14} />
+                <span>Open {shareNotice.customerName}'s WhatsApp Chat</span>
+              </a>
+              <button
+                type="button"
+                className={styles.shareNoticeDownloadBtn}
+                onClick={() => downloadReceiptImage(shareNotice.blob, shareNotice.fileName)}
+              >
+                <Download size={14} />
+                <span>Download Receipt PNG</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className={styles.tableCard}>
           {loading ? (
             <div className={styles.loadingWrapper}>
@@ -426,6 +598,21 @@ export default function OrderManagement() {
                           <div className={styles.actionsGroup}>
                             <button
                               type="button"
+                              className={styles.whatsappActionBtn}
+                              onClick={() => handleShareOrderWhatsApp(order)}
+                              disabled={Boolean(sharingOrderId)}
+                              title={`Share receipt on WhatsApp with ${order.customerName}`}
+                              aria-label={`Share receipt on WhatsApp for token ${formatTokenNumber(order.tokenNumber)}`}
+                            >
+                              {sharingOrderId === orderId ? (
+                                <Loader2 size={15} className={styles.spinIcon} />
+                              ) : (
+                                <WhatsAppIcon size={15} />
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
                               className={styles.viewBtn}
                               onClick={() => setViewingReceiptOrder(order)}
                               title="View & Print Order Receipt"
@@ -480,6 +667,19 @@ export default function OrderManagement() {
           onClose={() => setViewingReceiptOrder(null)}
           order={viewingReceiptOrder}
         />
+      )}
+
+      {/* Off-screen receipt renderer for individual order PNG capture */}
+      {sharingOrder && (
+        <div className={styles.offscreenReceiptHost} aria-hidden="true">
+          <OrderReceipt
+            key={sharingOrder.id || sharingOrder.orderId}
+            ref={hiddenReceiptRef}
+            order={sharingOrder}
+            tokenNumber={sharingOrder.tokenNumber}
+            printView
+          />
+        </div>
       )}
 
       <Modal
