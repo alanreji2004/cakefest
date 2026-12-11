@@ -298,20 +298,22 @@ export default function OrderConfirmation() {
                 </p>
               </div>
 
-              <button
-                type="submit"
-                className={styles.placeOrderBtn}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <span>Generating Token & Placing Order...</span>
-                ) : (
-                  <>
-                    <span>Place Order • {formatCurrency(totalAmount, true)}</span>
-                    <CheckCircle2 size={18} />
-                  </>
-                )}
-              </button>
+              <div className={styles.floatingSubmitBar}>
+                <button
+                  type="submit"
+                  className={styles.placeOrderBtn}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <span>Generating Token & Placing Order...</span>
+                  ) : (
+                    <>
+                      <span>Place Order • {formatCurrency(totalAmount, true)}</span>
+                      <CheckCircle2 size={18} />
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </section>
         </form>
