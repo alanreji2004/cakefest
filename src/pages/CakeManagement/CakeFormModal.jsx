@@ -5,10 +5,17 @@ import { validateCakeData } from '../../utils/validation';
 import { subscribeToCategories, DEFAULT_FESTIVAL_CATEGORIES } from '../../services/cakeService';
 import styles from './CakeManagement.module.css';
 
-export default function CakeFormModal({ isOpen, onClose, onSave, initialData = null }) {
+export default function CakeFormModal({
+  isOpen,
+  onClose,
+  onSave,
+  initialData = null,
+  categories: categoriesProp = null
+}) {
   const isEditing = Boolean(initialData && (initialData.id || initialData.cakeId));
 
-  const [categories, setCategories] = useState(DEFAULT_FESTIVAL_CATEGORIES);
+  const [subscribedCategories, setSubscribedCategories] = useState(DEFAULT_FESTIVAL_CATEGORIES);
+  const categories = categoriesProp && categoriesProp.length > 0 ? categoriesProp : subscribedCategories;
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
   const [weightUnit, setWeightUnit] = useState('g');
@@ -23,13 +30,14 @@ export default function CakeFormModal({ isOpen, onClose, onSave, initialData = n
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (categoriesProp && categoriesProp.length > 0) return undefined;
     const unsub = subscribeToCategories((cats) => {
       if (cats && cats.length > 0) {
-        setCategories(cats);
+        setSubscribedCategories(cats);
       }
     });
     return () => unsub();
-  }, []);
+  }, [categoriesProp]);
 
   useEffect(() => {
     if (initialData) {

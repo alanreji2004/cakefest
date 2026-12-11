@@ -22,6 +22,7 @@ export default function Navbar() {
               src={youthLogo}
               alt="St. Mary's Youth Association Logo"
               className={styles.logoImg}
+              decoding="async"
             />
           </div>
           <div className={styles.brandText}>

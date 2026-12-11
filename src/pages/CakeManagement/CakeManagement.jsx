@@ -9,14 +9,18 @@ import {
   Cake as CakeIcon,
   AlertCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  ListOrdered
 } from 'lucide-react';
 import AdminHeader from '../../components/AdminHeader/AdminHeader';
 import CakeFormModal from './CakeFormModal';
+import CakeReorderModal from './CakeReorderModal';
 import Modal from '../../components/Modal/Modal';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
 import {
   subscribeToCakes,
+  subscribeToCategories,
+  DEFAULT_FESTIVAL_CATEGORIES,
   addCake,
   updateCake,
   toggleCakeStatus,
@@ -28,11 +32,14 @@ import styles from './CakeManagement.module.css';
 
 export default function CakeManagement() {
   const [cakes, setCakes] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_FESTIVAL_CATEGORIES);
   const [loading, setLoading] = useState(true);
+  const [loadingCategories, setLoadingCategories] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [selectedCakeForEdit, setSelectedCakeForEdit] = useState(null);
+  const [isReorderModalOpen, setIsReorderModalOpen] = useState(false);
 
   const [cakeToDelete, setCakeToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -40,12 +47,22 @@ export default function CakeManagement() {
   const toast = useToast();
 
   useEffect(() => {
-    const unsubscribe = subscribeToCakes((fetchedCakes) => {
+    const unsubCakes = subscribeToCakes((fetchedCakes) => {
       setCakes(fetchedCakes);
       setLoading(false);
     }, false);
 
-    return () => unsubscribe();
+    const unsubCats = subscribeToCategories((fetchedCats) => {
+      if (Array.isArray(fetchedCats) && fetchedCats.length > 0) {
+        setCategories(fetchedCats);
+      }
+      setLoadingCategories(false);
+    });
+
+    return () => {
+      unsubCakes();
+      unsubCats();
+    };
   }, []);
 
   const filteredCakes = useMemo(() => {
@@ -118,6 +135,17 @@ export default function CakeManagement() {
           </div>
 
           <div className={styles.topActions}>
+            <button
+              type="button"
+              className={styles.reorderBtn}
+              onClick={() => setIsReorderModalOpen(true)}
+              disabled={cakes.length < 2}
+              title="Reorder cakes within each festival section"
+            >
+              <ListOrdered size={17} />
+              <span>Reorder Sections</span>
+            </button>
+
             <button
               type="button"
               className={styles.addBtn}
@@ -201,6 +229,7 @@ export default function CakeManagement() {
                               alt={cake.name}
                               className={styles.cakeThumb}
                               loading="lazy"
+                              decoding="async"
                             />
                             <div className={styles.cakeDetailsText}>
                               <strong className={styles.cakeName}>{cake.name}</strong>
@@ -308,6 +337,18 @@ export default function CakeManagement() {
         onClose={() => setIsFormModalOpen(false)}
         onSave={handleSaveCake}
         initialData={selectedCakeForEdit}
+        categories={categories}
+      />
+
+      <CakeReorderModal
+        isOpen={isReorderModalOpen}
+        onClose={() => setIsReorderModalOpen(false)}
+        cakes={cakes}
+        categories={categories}
+        isLoading={loading || loadingCategories}
+        onOrderSaved={(sectionTitle) =>
+          toast.success(`Display order saved for "${sectionTitle}" section.`)
+        }
       />
 
       {/* Delete Confirmation Modal */}

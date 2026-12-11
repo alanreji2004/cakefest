@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import QuantitySelector from '../QuantitySelector/QuantitySelector';
 import { formatCurrency } from '../../utils/currency';
 import styles from './CakeCard.module.css';
 
-export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
+const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=80';
+
+function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
   const [imgError, setImgError] = useState(false);
+
+  const cakeId = cake.id || cake.cakeId;
+  const handleAdd = useCallback(() => onAdd(cake), [onAdd, cake]);
+  const handleRemove = useCallback(() => onRemove(cakeId), [onRemove, cakeId]);
 
   const hasStockLimit =
     cake.availableCount !== undefined &&
@@ -15,25 +21,21 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
   const isAvailable = cake.isActive !== false && (!hasStockLimit || remainingCount > 0);
   const isLowStock = hasStockLimit && remainingCount > 0 && remainingCount <= 5;
 
-  const fallbackImage = 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=80';
-
   return (
     <article className={`${styles.card} ${!isAvailable ? styles.unavailable : ''}`}>
       <div className={styles.imageWrapper}>
         <img
-          src={imgError || !cake.imageUrl ? fallbackImage : cake.imageUrl}
+          src={imgError || !cake.imageUrl ? FALLBACK_IMAGE : cake.imageUrl}
           alt={cake.name}
           className={styles.image}
           loading="lazy"
+          decoding="async"
           onError={() => setImgError(true)}
         />
         {!isAvailable && (
           <div className={styles.outOfStockOverlay}>
             <span>Out of Stock</span>
           </div>
-        )}
-        {cake.category && (
-          <span className={styles.categoryBadge}>{cake.category}</span>
         )}
       </div>
 
@@ -72,8 +74,8 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
             {isAvailable ? (
               <QuantitySelector
                 quantity={quantity}
-                onAdd={onAdd}
-                onRemove={onRemove}
+                onAdd={handleAdd}
+                onRemove={handleRemove}
                 maxQuantity={hasStockLimit ? remainingCount : undefined}
                 size="normal"
               />
@@ -86,3 +88,5 @@ export default function CakeCard({ cake, quantity = 0, onAdd, onRemove }) {
     </article>
   );
 }
+
+export default memo(CakeCard);

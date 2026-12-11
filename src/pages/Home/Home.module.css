@@ -202,6 +202,43 @@
   white-space: nowrap;
 }
 
+/* Category Sections */
+.sectionsList {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 34px);
+}
+
+.categorySection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  contain: layout style;
+}
+
+.categorySectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.categorySectionTitle {
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  font-weight: 800;
+  color: var(--color-text-main);
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.categorySectionCount {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
 /* Responsive Cake Grid */
 .cakeGrid {
   display: grid;

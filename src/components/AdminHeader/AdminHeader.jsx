@@ -39,7 +39,7 @@ export default function AdminHeader() {
         <div className={styles.leftSection}>
           <Link to="/admin" className={styles.brand}>
             <div className={styles.logoBadge}>
-              <img src={youthLogo} alt="Youth Association Logo" className={styles.logoImg} />
+              <img src={youthLogo} alt="Youth Association Logo" className={styles.logoImg} decoding="async" />
             </div>
             <div className={styles.brandText}>
               <span className={styles.portalTag}>St. Mary's Youth Association Kundara</span>

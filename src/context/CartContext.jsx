@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { calculateGrandTotal, calculateTotalItems } from '../utils/calculations';
 
 const CartContext = createContext(null);
@@ -30,12 +30,21 @@ export function CartProvider({ children }) {
     }
   }, [cartItems]);
 
-  const getItemQuantity = (cakeId) => {
-    const item = cartItems.find((i) => i.id === cakeId || i.cakeId === cakeId);
-    return item ? item.quantity : 0;
-  };
+  const quantityMap = useMemo(() => {
+    const map = new Map();
+    for (const item of cartItems) {
+      const key = item.id || item.cakeId;
+      if (key) map.set(key, item.quantity);
+    }
+    return map;
+  }, [cartItems]);
 
-  const addItem = (cake) => {
+  const getItemQuantity = useCallback(
+    (cakeId) => quantityMap.get(cakeId) || 0,
+    [quantityMap]
+  );
+
+  const addItem = useCallback((cake) => {
     setCartItems((prev) => {
       const id = cake.id || cake.cakeId;
       const index = prev.findIndex((i) => i.id === id || i.cakeId === id);
@@ -87,9 +96,9 @@ export function CartProvider({ children }) {
         ];
       }
     });
-  };
+  }, []);
 
-  const removeItem = (cakeId) => {
+  const removeItem = useCallback((cakeId) => {
     setCartItems((prev) => {
       const index = prev.findIndex((i) => i.id === cakeId || i.cakeId === cakeId);
       if (index === -1) return prev;
@@ -112,30 +121,9 @@ export function CartProvider({ children }) {
         return updated;
       }
     });
-  };
+  }, []);
 
-  const setItemQuantity = (cakeId, quantity) => {
-    const q = Number(quantity);
-    if (isNaN(q) || q <= 0) {
-      deleteItem(cakeId);
-      return;
-    }
-
-    setCartItems((prev) => {
-      return prev.map((item) => {
-        if (item.id === cakeId || item.cakeId === cakeId) {
-          return {
-            ...item,
-            quantity: q,
-            subtotal: (Number(item.price) || 0) * q,
-          };
-        }
-        return item;
-      });
-    });
-  };
-
-  const deleteItem = (cakeId) => {
+  const deleteItem = useCallback((cakeId) => {
     setCartItems((prev) => {
       const next = prev.filter((i) => i.id !== cakeId && i.cakeId !== cakeId);
       if (next.length === 0) {
@@ -143,9 +131,33 @@ export function CartProvider({ children }) {
       }
       return next;
     });
-  };
+  }, []);
 
-  const clearCart = () => {
+  const setItemQuantity = useCallback(
+    (cakeId, quantity) => {
+      const q = Number(quantity);
+      if (isNaN(q) || q <= 0) {
+        deleteItem(cakeId);
+        return;
+      }
+
+      setCartItems((prev) =>
+        prev.map((item) => {
+          if (item.id === cakeId || item.cakeId === cakeId) {
+            return {
+              ...item,
+              quantity: q,
+              subtotal: (Number(item.price) || 0) * q,
+            };
+          }
+          return item;
+        })
+      );
+    },
+    [deleteItem]
+  );
+
+  const clearCart = useCallback(() => {
     setCartItems([]);
     setIsCartDrawerOpen(false);
     try {
@@ -153,33 +165,50 @@ export function CartProvider({ children }) {
     } catch {
       // ignore
     }
-  };
+  }, []);
 
-  const openCartDrawer = () => setIsCartDrawerOpen(true);
-  const closeCartDrawer = () => setIsCartDrawerOpen(false);
+  const openCartDrawer = useCallback(() => setIsCartDrawerOpen(true), []);
+  const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
 
-  const totalItems = calculateTotalItems(cartItems);
-  const totalAmount = calculateGrandTotal(cartItems);
+  const totalItems = useMemo(() => calculateTotalItems(cartItems), [cartItems]);
+  const totalAmount = useMemo(() => calculateGrandTotal(cartItems), [cartItems]);
   const isCartEmpty = cartItems.length === 0;
 
+  const contextValue = useMemo(
+    () => ({
+      cartItems,
+      totalItems,
+      totalAmount,
+      isCartEmpty,
+      isCartDrawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+      getItemQuantity,
+      addItem,
+      removeItem,
+      setItemQuantity,
+      deleteItem,
+      clearCart,
+    }),
+    [
+      cartItems,
+      totalItems,
+      totalAmount,
+      isCartEmpty,
+      isCartDrawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+      getItemQuantity,
+      addItem,
+      removeItem,
+      setItemQuantity,
+      deleteItem,
+      clearCart,
+    ]
+  );
+
   return (
-    <CartContext.Provider
-      value={{
-        cartItems,
-        totalItems,
-        totalAmount,
-        isCartEmpty,
-        isCartDrawerOpen,
-        openCartDrawer,
-        closeCartDrawer,
-        getItemQuantity,
-        addItem,
-        removeItem,
-        setItemQuantity,
-        deleteItem,
-        clearCart,
-      }}
-    >
+    <CartContext.Provider value={contextValue}>
       {children}
     </CartContext.Provider>
   );

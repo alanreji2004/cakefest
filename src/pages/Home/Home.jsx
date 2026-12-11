@@ -3,24 +3,38 @@ import { Search, Calendar, MapPin, Cake, X } from 'lucide-react';
 import CakeCard from '../../components/CakeCard/CakeCard';
 import CartBar from '../../components/CartBar/CartBar';
 import LoadingSpinner from '../../components/Loading/LoadingSpinner';
-import { subscribeToCakes } from '../../services/cakeService';
+import {
+  subscribeToCakes,
+  subscribeToCategories,
+  DEFAULT_FESTIVAL_CATEGORIES
+} from '../../services/cakeService';
 import { useCart } from '../../context/CartContext';
 import styles from './Home.module.css';
 
 export default function Home() {
   const [cakes, setCakes] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_FESTIVAL_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
   const { getItemQuantity, addItem, removeItem } = useCart();
 
   useEffect(() => {
-    const unsubscribe = subscribeToCakes((fetchedCakes) => {
+    const unsubCakes = subscribeToCakes((fetchedCakes) => {
       setCakes(fetchedCakes);
       setLoading(false);
     }, true);
 
-    return () => unsubscribe();
+    const unsubCategories = subscribeToCategories((fetchedCats) => {
+      if (Array.isArray(fetchedCats) && fetchedCats.length > 0) {
+        setCategories(fetchedCats);
+      }
+    });
+
+    return () => {
+      unsubCakes();
+      unsubCategories();
+    };
   }, []);
 
   const filteredCakes = useMemo(() => {
@@ -36,6 +50,45 @@ export default function Home() {
       );
     });
   }, [cakes, searchQuery]);
+
+  const groupedSections = useMemo(() => {
+    const bucketMap = new Map();
+    const displayLabelMap = new Map();
+
+    // Seed configured section headings in exact Admin order
+    for (const cat of categories) {
+      const trimmed = (cat || '').trim();
+      if (!trimmed) continue;
+      const lower = trimmed.toLowerCase();
+      if (!bucketMap.has(lower)) {
+        bucketMap.set(lower, []);
+        displayLabelMap.set(lower, trimmed);
+      }
+    }
+
+    // Group cakes into their sections (preserving each cake's displayOrder)
+    for (const cake of filteredCakes) {
+      const rawCat = (cake.category || 'Special').trim() || 'Special';
+      const lower = rawCat.toLowerCase();
+      if (!bucketMap.has(lower)) {
+        bucketMap.set(lower, []);
+        displayLabelMap.set(lower, rawCat);
+      }
+      bucketMap.get(lower).push(cake);
+    }
+
+    const sections = [];
+    for (const [lowerKey, sectionCakes] of bucketMap.entries()) {
+      if (sectionCakes.length > 0) {
+        sections.push({
+          key: lowerKey,
+          title: displayLabelMap.get(lowerKey),
+          cakes: sectionCakes,
+        });
+      }
+    }
+    return sections;
+  }, [filteredCakes, categories]);
 
   return (
     <div className={styles.page}>
@@ -138,21 +191,34 @@ export default function Home() {
               )}
             </div>
           ) : (
-            <div className={styles.cakeGrid}>
-              {filteredCakes.map((cake) => {
-                const cakeId = cake.id || cake.cakeId;
-                const quantity = getItemQuantity(cakeId);
+            <div className={styles.sectionsList}>
+              {groupedSections.map((section) => (
+                <div key={section.key} className={styles.categorySection}>
+                  <div className={styles.categorySectionHeader}>
+                    <h3 className={styles.categorySectionTitle}>{section.title}</h3>
+                    <span className={styles.categorySectionCount}>
+                      {section.cakes.length} {section.cakes.length === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
 
-                return (
-                  <CakeCard
-                    key={cakeId}
-                    cake={cake}
-                    quantity={quantity}
-                    onAdd={() => addItem(cake)}
-                    onRemove={() => removeItem(cakeId)}
-                  />
-                );
-              })}
+                  <div className={styles.cakeGrid}>
+                    {section.cakes.map((cake) => {
+                      const cakeId = cake.id || cake.cakeId;
+                      const quantity = getItemQuantity(cakeId);
+
+                      return (
+                        <CakeCard
+                          key={cakeId}
+                          cake={cake}
+                          quantity={quantity}
+                          onAdd={addItem}
+                          onRemove={removeItem}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </section>

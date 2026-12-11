@@ -30,7 +30,36 @@ export async function uploadCakeImage(file) {
   return getDownloadURL(snapshot.ref);
 }
 
+function getTimestampSeconds(ts) {
+  if (!ts) return 0;
+  if (typeof ts.seconds === 'number') return ts.seconds;
+  if (ts instanceof Date) return Math.floor(ts.getTime() / 1000);
+  return 0;
+}
+
+function sortCakesByDisplayOrder(cakes) {
+  return [...cakes].sort((a, b) => {
+    const hasOrderA = typeof a.displayOrder === 'number';
+    const hasOrderB = typeof b.displayOrder === 'number';
+
+    if (hasOrderA && hasOrderB) {
+      if (a.displayOrder !== b.displayOrder) {
+        return a.displayOrder - b.displayOrder;
+      }
+    } else if (hasOrderA) {
+      return -1;
+    } else if (hasOrderB) {
+      return 1;
+    }
+
+    // Fallback tiebreaker: newest first
+    return getTimestampSeconds(b.createdAt) - getTimestampSeconds(a.createdAt);
+  });
+}
+
 export function subscribeToCakes(callback, activeOnly = false) {
+  let activeUnsub = () => {};
+
   try {
     let q;
     if (activeOnly) {
@@ -46,7 +75,7 @@ export function subscribeToCakes(callback, activeOnly = false) {
       );
     }
 
-    return onSnapshot(
+    activeUnsub = onSnapshot(
       q,
       (snapshot) => {
         const cakes = snapshot.docs.map((doc) => ({
@@ -54,7 +83,7 @@ export function subscribeToCakes(callback, activeOnly = false) {
           cakeId: doc.id,
           ...doc.data(),
         }));
-        callback(cakes);
+        callback(sortCakesByDisplayOrder(cakes));
       },
       (error) => {
         console.error('Error in subscribeToCakes:', error);
@@ -63,19 +92,21 @@ export function subscribeToCakes(callback, activeOnly = false) {
           ? query(collection(db, CAKES_COLLECTION), where('isActive', '==', true))
           : collection(db, CAKES_COLLECTION);
 
-        return onSnapshot(simpleQ, (fallbackSnap) => {
+        activeUnsub = onSnapshot(simpleQ, (fallbackSnap) => {
           const cakes = fallbackSnap.docs.map((doc) => ({
             id: doc.id,
             cakeId: doc.id,
             ...doc.data(),
           }));
-          callback(cakes);
+          callback(sortCakesByDisplayOrder(cakes));
         }, (err2) => {
           console.error('Fallback cake query error:', err2);
           callback([]);
         });
       }
     );
+
+    return () => activeUnsub();
   } catch (error) {
     console.error('Cake subscription failed:', error);
     callback([]);
@@ -192,6 +223,34 @@ export async function deleteCake(cakeId, cakeName = '') {
     action: 'DELETE_CAKE',
     targetId: cakeId,
     description: `Deleted cake: "${cakeName || cakeId}" from catalogue.`,
+  });
+
+  return true;
+}
+
+export async function updateSectionCakesOrder(sectionName, orderedCakeIds = []) {
+  if (!Array.isArray(orderedCakeIds) || orderedCakeIds.length === 0) {
+    return false;
+  }
+
+  for (let i = 0; i < orderedCakeIds.length; i += 400) {
+    const chunk = orderedCakeIds.slice(i, i + 400);
+    const batch = writeBatch(db);
+    chunk.forEach((cakeId, offset) => {
+      const ref = doc(db, CAKES_COLLECTION, cakeId);
+      batch.update(ref, {
+        displayOrder: i + offset,
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+  }
+
+  await logAdminAction({
+    adminId: auth.currentUser?.email || 'admin',
+    action: 'REORDER_CAKES',
+    targetId: sectionName || 'cakes',
+    description: `Reordered ${orderedCakeIds.length} cakes in section "${sectionName}".`,
   });
 
   return true;
